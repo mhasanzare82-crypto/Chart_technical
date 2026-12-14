@@ -23,7 +23,8 @@ export function mountDrawingTools({chart,candles,chartEl,onToast=()=>{}}) {
   const coord=p=>({x:chart.timeScale().timeToCoordinate(p.time),y:candles.priceToCoordinate(p.price)});
   const validPoint=p=>p&&p.time!==undefined&&p.price!==null&&Number.isFinite(Number(p.price));
   function persist(){try{localStorage.setItem(KEY,JSON.stringify({version:2,hidden,locked,objects:objects.map(o=>({type:o.type,points:o.points,text:o.text||"",meta:o.meta||{}}))}));}catch(e){notify("ذخیره ترسیم‌ها در مرورگر ممکن نشد");}}
-  function add(type,points,text="",meta={}){const item={type,points:points.map(p=>({time:p.time,price:Number(p.price)})),text,meta};objects.push(item);render();persist();return item;}
+  function closeMenu(){const panel=document.getElementById("drawing-menu-panel"),trigger=document.getElementById("drawing-menu-trigger");if(panel)panel.hidden=true;if(trigger)trigger.setAttribute("aria-expanded","false");}
+  function add(type,points,text="",meta={}){const item={type,points:points.map(p=>({time:p.time,price:Number(p.price)})),text,meta};objects.push(item);render();persist();closeMenu();return item;}
   function loadSaved(){try{const raw=JSON.parse(localStorage.getItem(KEY)||"null");if(!raw||raw.version!==2||!Array.isArray(raw.objects))return;hidden=!!raw.hidden;locked=!!raw.locked;objects=raw.objects.filter(o=>Array.isArray(o.points)&&o.points.length&&o.points.every(validPoint)).map(o=>({type:String(o.type),points:o.points.map(p=>({time:p.time,price:Number(p.price)})),text:String(o.text||""),meta:o.meta&&typeof o.meta==="object"?o.meta:{}}));}catch{objects=[];}}
   function clear(){objects=[];pending=[];render();persist();}
   function xy(points){return points.map(coord);}
@@ -84,10 +85,10 @@ export function mountDrawingTools({chart,candles,chartEl,onToast=()=>{}}) {
     const groups=[...new Set(TOOLS.map(t=>t.group))];
     groups.forEach(group=>{const section=document.createElement("section");section.className="draw-menu-group";const heading=document.createElement("div");heading.className="draw-menu-heading";heading.textContent=group;section.append(heading);
       TOOLS.filter(t=>t.group===group).forEach(def=>{const button=document.createElement("button");button.type="button";button.className="draw-menu-item";button.dataset.drawTool=def.id;const icon=document.createElement("span");icon.className="draw-menu-icon";icon.textContent=def.icon;const label=document.createElement("span");label.textContent=def.label;button.append(icon,label);
-        button.addEventListener("click",()=>{panel.hidden=true;trigger.setAttribute("aria-expanded","false");
-          if(def.id==="hide"){hidden=!hidden;render();persist();notify(hidden?"ترسیم‌ها مخفی شدند":"ترسیم‌ها نمایش داده شدند");}
-          else if(def.id==="lock"){locked=!locked;persist();notify(locked?"ترسیم‌های فعلی قفل شدند":"قفل ترسیم‌های فعلی باز شد");}
-          else if(def.id==="remove"){clear();notify("همه اشیا حذف شدند");}
+        button.addEventListener("click",()=>{
+          if(def.id==="hide"){hidden=!hidden;render();persist();closeMenu();notify(hidden?"ترسیم‌ها مخفی شدند":"ترسیم‌ها نمایش داده شدند");}
+          else if(def.id==="lock"){locked=!locked;persist();closeMenu();notify(locked?"ترسیم‌های فعلی قفل شدند":"قفل ترسیم‌های فعلی باز شد");}
+          else if(def.id==="remove"){clear();closeMenu();notify("همه اشیا حذف شدند");}
           else activate(def.id);
         });section.append(button);
       });panel.append(section);
