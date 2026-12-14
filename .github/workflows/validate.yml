@@ -20,3 +20,4 @@ jobs:
           node --check --input-type=module < app.js
           node --check --input-type=module < drawing-tools.js
           node --check --input-type=module < adapters.js
+          node --check --input-type=module < home-panels.js
