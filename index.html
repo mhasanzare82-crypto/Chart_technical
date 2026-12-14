@@ -5,70 +5,83 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#10151d">
   <title>Chart Technical | نمودار بازار</title>
-  <link rel="stylesheet" href="./styles.css">
+  <link rel="stylesheet" href="./styles.css?v=20261215-1">
   <script src="https://unpkg.com/lightweight-charts@4.2.3/dist/lightweight-charts.standalone.production.js"></script>
 </head>
 <body>
   <header class="topbar">
-    <section class="brand-section" aria-label="اطلاعات Chart Technical">
-      <a class="brand" href="./" aria-label="Chart Technical">
-        <span class="brand-mark">CT</span><span>Chart <b>Technical</b></span>
-      </a>
-      <div class="brand-market-info">
-        <div class="brand-instrument" id="instrument">BTCUSDT <span>Binance · Futures</span></div>
-        <div class="brand-price-line"><strong id="last-price">—</strong><span id="last-change">در انتظار داده بازار</span></div>
-        <div class="brand-status-line">
-          <span id="data-status" class="status">آماده اتصال</span>
-          <span id="updated-at">—</span>
-          <span id="candle-count">۰ کندل</span>
-          <span class="chart-engine-label">TradingView Lightweight Charts</span>
-        </div>
+    <a class="brand" href="./" aria-label="Chart Technical">
+      <span class="brand-mark">CT</span><span>Chart <b>Technical</b></span>
+    </a>
+      <div class="chart-heading">
+        <div><div class="instrument" id="instrument">BTCUSDT <span>Binance · Futures</span></div>
+          <div class="price-line"><strong id="last-price">—</strong><span id="last-change">در انتظار داده بازار</span></div></div>
+        <div class="chart-meta"><span id="data-status" class="status">آماده اتصال</span><span id="updated-at">—</span></div>
       </div>
-    </section>
-    <div class="market-controls">
-      <label class="symbol-wrap"><span>نماد</span><input id="symbol" value="BTCUSDT" spellcheck="false" autocomplete="off"></label>
-      <label><span>صرافی</span><select id="exchange">
-        <option>Binance</option><option>Bybit</option><option>OKX</option><option>Bitget</option>
-        <option>KuCoin</option><option>Kraken</option><option>Coinbase</option><option>LBank</option>
-      </select></label>
-      <label><span>بازار</span><select id="market"><option value="futures">فیوچرز</option><option value="spot">اسپات</option></select></label>
-      <label><span>تایم‌فریم</span><select id="interval">
-        <option value="1m">1m</option><option value="5m">5m</option><option value="15m" selected>15m</option>
-        <option value="30m">30m</option><option value="1h">1H</option><option value="4h">4H</option>
-        <option value="1d">1D</option><option value="1w">1W</option><option value="1M">1M</option>
-      </select></label>
-      <button id="load" class="primary">نمایش نمودار</button>
-    </div>
     <button id="refresh" class="icon-button" title="به‌روزرسانی" aria-label="به‌روزرسانی">↻</button>
   </header>
   <main class="workspace">
     <section class="chart-panel">
-      <nav class="timebar" aria-label="تایم فریم سریع">
-        <span>بازه:</span><button data-interval="1m">1m</button><button data-interval="5m">5m</button>
-        <button data-interval="15m" class="selected">15m</button><button data-interval="1h">1H</button>
-        <button data-interval="4h">4H</button><button data-interval="1d">1D</button><span class="spacer"></span>
-        <div id="drawing-menu" class="drawing-menu">
-          <button id="drawing-menu-trigger" class="drawing-menu-trigger" type="button" aria-label="باز کردن ابزارهای نمودار" aria-expanded="false" aria-controls="drawing-menu-panel" title="ابزارهای نمودار">
-            <span aria-hidden="true">✎</span>
-          </button>
+
+<nav class="timebar" aria-label="تایم‌فریم و ابزارهای نمودار">
+        <div id="timeframe-menu" class="timeframe-menu">
+          <button id="timeframe-menu-trigger" class="timeframe-menu-trigger" type="button" aria-expanded="false" aria-controls="timeframe-menu-panel" title="انتخاب تایم‌فریم"><span>15m</span><span class="menu-caret">⌄</span></button>
+          <div id="timeframe-menu-panel" class="timeframe-menu-panel" hidden aria-label="انتخاب تایم‌فریم">
+            <button data-interval="1m">1m</button><button data-interval="1h">1H</button>
+            <button data-interval="5m">5m</button><button data-interval="4h">4H</button>
+            <button data-interval="15m" class="selected">15m</button><button data-interval="1d">1D</button>
+            <button data-interval="30m">30m</button><button data-interval="1w">1W</button>
+            <button data-interval="1M">1M</button>
+          </div>
+        </div>
+        <span class="spacer"></span>
+
+        <input id="interval" class="visually-hidden" type="hidden" value="15m">
+                <div id="home-panels-menu" class="home-panels-menu">
+          <button id="home-panels-trigger" class="home-panels-trigger" type="button" aria-label="بخش‌های برنامه" aria-expanded="false" aria-controls="home-panels-popover" title="بخش‌های برنامه"><span aria-hidden="true">▦</span></button>
+          <div id="home-panels-popover" class="home-panels-popover" hidden>
+            <div class="home-panels-icons" role="group" aria-label="انتخاب بخش">
+              <button class="home-panel-icon" type="button" data-panel-target="market-info" title="اطلاعات بازار" aria-label="اطلاعات بازار"><span>◈</span></button>
+              <button class="home-panel-icon" type="button" data-panel-target="connection-info" title="اتصال داده" aria-label="اتصال داده"><span>⌁</span></button>
+              <button class="home-panel-icon" type="button" data-panel-target="version-info" title="درباره برنامه" aria-label="درباره برنامه"><span>ⓘ</span></button>
+              <button class="home-panel-icon" type="button" data-panel-target="market-settings" title="تنظیمات بازار" aria-label="تنظیمات بازار"><span>⚙</span></button>
+            </div>
+            <div class="home-panel-content" id="home-panel-content" aria-live="polite">
+              <p class="home-panel-hint">برای نمایش هر بخش، آیکون آن را انتخاب کن.</p>
+              <section class="home-panel-card" data-panel="market-info" hidden><h2>اطلاعات بازار</h2><dl>
+                <div><dt>صرافی</dt><dd id="stat-exchange">Binance</dd></div>
+                <div><dt>نوع بازار</dt><dd id="stat-market">فیوچرز</dd></div>
+                <div><dt>نماد</dt><dd id="stat-symbol">BTCUSDT</dd></div>
+                <div><dt>تعداد کندل</dt><dd id="stat-candles">—</dd></div>
+              </dl></section>
+              <section class="home-panel-card" data-panel="connection-info" hidden><h2>اتصال داده</h2><p id="connection-message">برای دریافت اطلاعات، نماد و صرافی را انتخاب و روی «نمایش نمودار» بزن.</p><button id="retry" class="secondary">تلاش مجدد</button></section>
+              <section class="home-panel-card" data-panel="version-info" hidden><h2>نسخه توسعه وب</h2><p>این محیط مستقل برای توسعه نمودار بازار و ابزارهای تحلیل تکنیکال ساخته شده است.</p></section>
+              <section class="home-panel-card market-settings-card" data-panel="market-settings" hidden><h2>تنظیمات بازار</h2>
+                <div class="market-settings-fields">
+                  <label class="compact-market-control symbol-control" title="نماد"><span>نماد</span><input id="symbol" value="BTCUSDT" spellcheck="false" autocomplete="off" aria-label="نماد"></label>
+                  <label class="compact-market-control exchange-control" title="صرافی"><span>صرافی</span><select id="exchange" aria-label="صرافی">
+                    <option>Binance</option><option>Bybit</option><option>OKX</option><option>Bitget</option>
+                    <option>KuCoin</option><option>Kraken</option><option>Coinbase</option><option>LBank</option>
+                    <optgroup label="بروکرها"><option value="IG">IG</option><option value="FXCM">FXCM</option><option value="OANDA">OANDA</option><option value="FOREXCOM">FOREX.com</option></optgroup>
+                  </select></label>
+                  <label class="compact-market-control market-control" title="نوع بازار"><span>بازار</span><select id="market" aria-label="نوع بازار"><option value="futures">فیوچرز</option><option value="spot">اسپات</option></select></label>
+                </div>
+                <button id="load" class="primary compact-load">نمایش نمودار</button>
+              </section>
+            </div>
+          </div>
+        </div>
+
+                <div id="drawing-menu" class="drawing-menu">
+          <button id="drawing-menu-trigger" class="drawing-menu-trigger" type="button" aria-label="ابزارهای نمودار" aria-expanded="false" aria-controls="drawing-menu-panel" title="ابزارهای نمودار"><span aria-hidden="true">✎</span></button>
           <div id="drawing-menu-panel" class="drawing-menu-panel" hidden aria-label="ابزارهای ترسیم و تحلیل"></div>
         </div>
+
         <button id="fit" title="نمایش همه کندل‌ها">Fit</button>
       </nav>
-      <div class="chart-area">
-        <div id="chart" role="img" aria-label="نمودار کندل استیک بازار"></div>
-      </div>
+      <div class="chart-area"><div id="chart" role="img" aria-label="نمودار کندل استیک بازار"></div></div>
+      
     </section>
-    <aside class="side-panel">
-      <section class="panel-card"><h2>اطلاعات بازار</h2><dl>
-        <div><dt>صرافی</dt><dd id="stat-exchange">Binance</dd></div>
-        <div><dt>نوع بازار</dt><dd id="stat-market">فیوچرز</dd></div>
-        <div><dt>نماد</dt><dd id="stat-symbol">BTCUSDT</dd></div>
-        <div><dt>تعداد کندل</dt><dd id="stat-candles">—</dd></div>
-      </dl></section>
-      <section class="panel-card"><h2>اتصال داده</h2><p id="connection-message">برای دریافت اطلاعات، نماد و صرافی را انتخاب و روی «نمایش نمودار» بزن.</p><button id="retry" class="secondary">تلاش مجدد</button></section>
-      <section class="panel-card note"><h2>نسخه توسعه وب</h2><p>این محیط مستقل برای توسعه نمودار بازار و ابزارهای تحلیل تکنیکال ساخته شده است.</p></section>
-    </aside>
   </main>
   <div id="toast" role="status" aria-live="polite"></div>
   <script type="module" src="./app.js"></script>
