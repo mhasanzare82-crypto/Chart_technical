@@ -10,6 +10,28 @@ const TOOLS = [
 
 export function mountDrawingTools({chart,candles,chartEl,onToast=()=>{},context={exchange:"",symbol:"",market:"",interval:""}}) {
   const KEY="chart-technical-drawings-v2";
+  const SETTINGS_KEY="chart-technical-tool-settings-v1";
+  const DEFAULT_TOOL_SETTINGS={
+    trend:{color:"#e5b454",width:2,dash:"solid"},
+    horizontal:{color:"#e5b454",width:1.5,dash:"dashed"},
+    cross:{color:"#67b7ff",width:1.5,dash:"dashed"},
+    parallel:{color:"#67b7ff",width:1.8,fill:"#67b7ff",opacity:8},
+    measure:{color:"#67b7ff",width:1.8},
+    fib:{color:"#a78bfa",width:1.2,levels:[0,.236,.382,.5,.618,.786,1]},
+    fibext:{color:"#a78bfa",width:1.2,levels:[0,.618,1,1.618,2,2.618]},
+    fibchannel:{color:"#a78bfa",width:1.2,levels:[0,.382,.5,.618,1]},
+    long:{color:"#23b995",fill:"#23b995",opacity:13,stopPercent:.5,targetPercent:1},
+    short:{color:"#e15b68",fill:"#e15b68",opacity:13,stopPercent:.5,targetPercent:1},
+    rectangle:{color:"#67b7ff",fill:"#67b7ff",width:1.8,opacity:15},
+    range:{color:"#67b7ff",fill:"#67b7ff",width:1.8,opacity:15},
+    polyline:{color:"#e5b454",width:2},
+    triangle:{color:"#67b7ff",fill:"#67b7ff",width:1.8,opacity:15},
+    text:{color:"#67b7ff",fontSize:13}
+  };
+  let toolSettings={};
+  try{toolSettings=JSON.parse(localStorage.getItem(SETTINGS_KEY)||"{}")||{};}catch{toolSettings={};}
+  const settingsFor=type=>({... (DEFAULT_TOOL_SETTINGS[type]||{color:"#e5b454",width:2,fill:"#67b7ff",opacity:15}),...(toolSettings[type]||{})});
+  const saveToolSettings=()=>{try{localStorage.setItem(SETTINGS_KEY,JSON.stringify(toolSettings));}catch{notify("ذخیره تنظیمات ابزار ممکن نشد");}};
   let scope={...context};
   const scopeParts=()=>[scope.exchange,scope.market,scope.symbol].map(v=>String(v||"").trim().toUpperCase().replace(/[^A-Z0-9_-]/g,"_"));
   const storageKey=()=>KEY+":"+scopeParts().join(":");
@@ -74,16 +96,21 @@ export function mountDrawingTools({chart,candles,chartEl,onToast=()=>{},context=
         const form=new FormData(event.currentTarget),meta={...(target.meta||{})};
         meta.color=String(form.get("color")||"#e5b454");meta.width=Math.max(1,Math.min(8,Number(form.get("width"))||2));
         meta.fill=String(form.get("fill")||"#67b7ff");meta.opacity=Math.max(0,Math.min(100,Number(form.get("opacity"))||0));
-        target.meta=meta;
         if(target.type==="text")target.text=String(form.get("text")||"").slice(0,160);
-        modal.style.display="none";render();persist();notify("تنظیمات همین ترسیم ذخیره شد");
+        target.meta=meta;
+        toolSettings[target.type]={...settingsFor(target.type),...meta};saveToolSettings();
+        modal.style.display="none";render();persist();notify("تنظیمات اختصاصی ابزار "+target.type+" ذخیره شد");
       });
     }
     modal.dataset.object=object.id;
-    const form=modal.querySelector("form"),meta=object.meta||{};
+    const form=modal.querySelector("form"),meta={...settingsFor(object.type),...(object.meta||{})};
+    form.querySelector("strong").textContent="تنظیمات اختصاصی: "+(TOOLS.find(t=>t.id===object.type)?.label||object.type);
     form.elements.color.value=meta.color||"#e5b454";form.elements.width.value=meta.width||2;
     form.elements.fill.value=meta.fill||"#67b7ff";form.elements.opacity.value=meta.opacity??15;
     form.elements.text.value=object.text||"";
+    form.elements.fill.closest("label").hidden=!["rectangle","range","triangle","parallel","long","short"].includes(object.type);
+    form.elements.opacity.closest("label").hidden=!["rectangle","range","triangle","parallel","long","short"].includes(object.type);
+    form.elements.text.closest("label").hidden=object.type!=="text";
     modal.style.display="flex";
   }
 
@@ -93,7 +120,7 @@ export function mountDrawingTools({chart,candles,chartEl,onToast=()=>{},context=
   const validPoint=p=>p&&p.time!==undefined&&p.price!==null&&Number.isFinite(Number(p.price));
   function persist(){try{localStorage.setItem(storageKey(),JSON.stringify({version:3,hidden,locked,objects:objects.map(o=>({id:o.id,type:o.type,points:o.points,text:o.text||"",meta:o.meta||{},visible:o.visible!==false,locked:!!o.locked}))}));}catch(e){notify("ذخیره ترسیم‌ها در مرورگر ممکن نشد");}}
   function closeMenu(){const panel=document.getElementById("drawing-menu-panel"),trigger=document.getElementById("drawing-menu-trigger");if(panel)panel.hidden=true;if(trigger)trigger.setAttribute("aria-expanded","false");}
-  function add(type,points,text="",meta={}){const item={id:(crypto.randomUUID?.()||String(Date.now())+String(Math.random()).slice(2)),type,points:points.map(p=>({time:p.time,price:Number(p.price)})),text,meta,visible:true,locked:false};objects.push(item);selectedId=item.id;render();persist();closeMenu();return item;}
+  function add(type,points,text="",meta={}){const item={id:(crypto.randomUUID?.()||String(Date.now())+String(Math.random()).slice(2)),type,points:points.map(p=>({time:p.time,price:Number(p.price)})),text,meta:{...settingsFor(type),...meta},visible:true,locked:false};objects.push(item);selectedId=item.id;render();persist();closeMenu();return item;}
   function loadSaved(){
     try{
       const legacyKeys=legacyStorageKeys();
