@@ -18,3 +18,19 @@
 .chart-drawing-overlay{position:absolute;inset:0;width:100%;height:100%;z-index:4;pointer-events:none;overflow:visible}
 
 .broker-chart-frame{position:absolute;inset:0;width:100%;height:100%;border:0;background:#10151d;z-index:3}.chart-area{position:relative}
+
+/* Unified timeframe and drawing-tools panel */
+.chart-controls{display:grid;grid-template-columns:minmax(220px,.8fr) minmax(0,2fr);gap:14px;margin:0 12px 12px;padding:12px;background:#131c27;border:1px solid var(--line);border-radius:10px}
+.controls-section{min-width:0}
+.controls-section h3{margin:0 0 9px;color:#9aabc0;font-size:11px;font-weight:700}
+.timeframe-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.timeframe-grid button{min-width:0;height:34px;border:1px solid #2c3a4c;border-radius:6px;background:#1a2634;color:#c4d0de;font:600 12px system-ui;cursor:pointer}
+.timeframe-grid button.selected,.timeframe-grid button:hover{background:#2b3d51;border-color:#4a6787;color:#fff}
+.timeframe-grid #fit{color:#70d5b7}
+.drawing-menu-panel{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;max-height:none;overflow:visible;padding:0;border:0;border-radius:0;background:transparent;box-shadow:none}
+.draw-menu-group{min-width:0;padding:0 5px 5px;border:0;border-left:1px solid #2b394a}
+.draw-menu-heading{padding:3px 6px 7px;color:#77cdb5;font-size:11px;font-weight:700}
+.draw-menu-item{min-height:34px;font-size:11px}
+.drawing-tools{display:none!important}
+@media(max-width:900px){.chart-controls{grid-template-columns:1fr}.timeframe-grid{grid-template-columns:repeat(5,minmax(0,1fr))}.drawing-menu-panel{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:520px){.chart-controls{margin:0 7px 8px;padding:9px;gap:12px}.timeframe-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.drawing-menu-panel{grid-template-columns:repeat(2,minmax(0,1fr))}.draw-menu-group{border-left:0;border-bottom:1px solid #2b394a;padding-bottom:7px}}
