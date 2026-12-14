@@ -69,17 +69,56 @@ export function mountDrawingTools({chart,candles,chartEl,onToast=()=>{},context=
       });
     }
   }
+  function segmentDistance(p,a,b){
+    const dx=b.x-a.x,dy=b.y-a.y,len=dx*dx+dy*dy;
+    const t=len?Math.max(0,Math.min(1,((p.x-a.x)*dx+(p.y-a.y)*dy)/len)):0;
+    return Math.hypot(p.x-(a.x+t*dx),p.y-(a.y+t*dy));
+  }
+  // Select and drag a complete drawing by grabbing its line/body; anchor handles edit individual points.
+  chartEl.addEventListener("pointerdown",event=>{
+    if(active!=="cursor"||event.target.closest?.("[data-anchor]"))return;
+    const rect=chartEl.getBoundingClientRect(),p={x:event.clientX-rect.left,y:event.clientY-rect.top};
+    let hit=null,best=13;
+    for(const object of [...objects].reverse()){
+      if(object.visible===false||object.locked||locked)continue;
+      const points=xy(object.points).filter(q=>q.x!=null&&q.y!=null);
+      if(!points.length)continue;
+      let distance=Infinity;
+      if(points.length===1)distance=Math.hypot(p.x-points[0].x,p.y-points[0].y);
+      else for(let i=1;i<points.length;i++)distance=Math.min(distance,segmentDistance(p,points[i-1],points[i]));
+      if(distance<best){best=distance;hit=object;}
+    }
+    if(!hit)return;
+    event.preventDefault();event.stopPropagation();selectedId=hit.id;
+    dragging={mode:"move",id:hit.id,startX:p.x,startY:p.y,original:hit.points.map(q=>({...q}))};
+    render();
+    try{chartEl.setPointerCapture(event.pointerId)}catch{}
+  },true);
+  chartEl.addEventListener("pointermove",event=>{
+    if(!dragging||dragging.mode!=="move")return;
+    const rect=chartEl.getBoundingClientRect(),dx=event.clientX-rect.left-dragging.startX,dy=event.clientY-rect.top-dragging.startY;
+    const object=objects.find(o=>o.id===dragging.id);if(!object)return;
+    object.points=dragging.original.map(original=>{
+      const q=coord(original);
+      const time=q.x==null?null:chart.timeScale().coordinateToTime(q.x+dx);
+      const price=q.y==null?null:candles.coordinateToPrice(q.y+dy);
+      return time==null||price==null?original:{time,price:Number(price)};
+    });
+    render();
+  },true);
+  chartEl.addEventListener("pointerup",()=>{if(dragging?.mode==="move"){dragging=null;persist();}},true);
+  chartEl.addEventListener("pointercancel",()=>{if(dragging?.mode==="move"){dragging=null;persist();}},true);
   svg.addEventListener("pointerdown",event=>{
     const handle=event.target.closest?.("[data-anchor]");
     if(!handle)return;
     event.preventDefault();event.stopPropagation();
     const object=objects.find(o=>o.id===handle.getAttribute("data-object"));
     if(!object||object.locked||locked)return;
-    dragging={id:object.id,index:Number(handle.getAttribute("data-anchor"))};
+    dragging={mode:"anchor",id:object.id,index:Number(handle.getAttribute("data-anchor"))};
     try{svg.setPointerCapture(event.pointerId)}catch{}
   });
   svg.addEventListener("pointermove",event=>{
-    if(!dragging)return;
+    if(!dragging||dragging.mode!=="anchor")return;
     const rect=chartEl.getBoundingClientRect(),x=event.clientX-rect.left,y=event.clientY-rect.top;
     const time=chart.timeScale().coordinateToTime(x),price=candles.coordinateToPrice(y);
     if(time==null||price==null||!Number.isFinite(Number(price)))return;
