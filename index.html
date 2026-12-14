@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#10151d">
+  <title>Chart Technical | نمودار بازار</title>
+  <link rel="stylesheet" href="./styles.css">
+  <script src="https://unpkg.com/lightweight-charts@4.2.3/dist/lightweight-charts.standalone.production.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="./" aria-label="Chart Technical">
+      <span class="brand-mark">CT</span><span>Chart <b>Technical</b></span>
+    </a>
+    <div class="market-controls">
+      <label class="symbol-wrap"><span>نماد</span><input id="symbol" value="BTCUSDT" spellcheck="false" autocomplete="off"></label>
+      <label><span>صرافی</span><select id="exchange">
+        <option>Binance</option><option>Bybit</option><option>OKX</option><option>Bitget</option>
+        <option>KuCoin</option><option>Kraken</option><option>Coinbase</option><option>LBank</option>
+      </select></label>
+      <label><span>بازار</span><select id="market"><option value="futures">فیوچرز</option><option value="spot">اسپات</option></select></label>
+      <label><span>تایم‌فریم</span><select id="interval">
+        <option value="1m">1m</option><option value="5m">5m</option><option value="15m" selected>15m</option>
+        <option value="30m">30m</option><option value="1h">1H</option><option value="4h">4H</option>
+        <option value="1d">1D</option><option value="1w">1W</option><option value="1M">1M</option>
+      </select></label>
+      <button id="load" class="primary">نمایش نمودار</button>
+    </div>
+    <button id="refresh" class="icon-button" title="به‌روزرسانی" aria-label="به‌روزرسانی">↻</button>
+  </header>
+  <main class="workspace">
+    <section class="chart-panel">
+      <div class="chart-heading">
+        <div><div class="instrument" id="instrument">BTCUSDT <span>Binance · Futures</span></div>
+          <div class="price-line"><strong id="last-price">—</strong><span id="last-change">در انتظار داده بازار</span></div></div>
+        <div class="chart-meta"><span id="data-status" class="status">آماده اتصال</span><span id="updated-at">—</span></div>
+      </div>
+      <nav class="timebar" aria-label="تایم فریم سریع">
+        <span>بازه:</span><button data-interval="1m">1m</button><button data-interval="5m">5m</button>
+        <button data-interval="15m" class="selected">15m</button><button data-interval="1h">1H</button>
+        <button data-interval="4h">4H</button><button data-interval="1d">1D</button><span class="spacer"></span>
+        <button id="fit" title="نمایش همه کندل‌ها">Fit</button>
+      </nav>
+      <div class="chart-area">
+        <aside class="drawing-tools" aria-label="ابزارهای نمودار">
+          <button class="tool active" data-tool="cursor" title="نشانگر">⌖</button>
+          <button class="tool" data-tool="trend" title="خط روند">／</button>
+          <button class="tool" data-tool="horizontal" title="خط افقی">―</button>
+          <button class="tool" data-tool="clear" title="پاک‌کردن ترسیم‌ها">⌫</button>
+        </aside>
+        <div id="chart" role="img" aria-label="نمودار کندل استیک بازار"></div>
+      </div>
+      <footer class="chart-footer"><span id="candle-count">۰ کندل</span><span>نمودارها با TradingView Lightweight Charts</span></footer>
+    </section>
+    <aside class="side-panel">
+      <section class="panel-card"><h2>اطلاعات بازار</h2><dl>
+        <div><dt>صرافی</dt><dd id="stat-exchange">Binance</dd></div>
+        <div><dt>نوع بازار</dt><dd id="stat-market">فیوچرز</dd></div>
+        <div><dt>نماد</dt><dd id="stat-symbol">BTCUSDT</dd></div>
+        <div><dt>تعداد کندل</dt><dd id="stat-candles">—</dd></div>
+      </dl></section>
+      <section class="panel-card"><h2>اتصال داده</h2><p id="connection-message">برای دریافت اطلاعات، نماد و صرافی را انتخاب و روی «نمایش نمودار» بزن.</p><button id="retry" class="secondary">تلاش مجدد</button></section>
+      <section class="panel-card note"><h2>نسخه توسعه وب</h2><p>این محیط مستقل برای توسعه نمودار بازار و ابزارهای تحلیل تکنیکال ساخته شده است.</p></section>
+    </aside>
+  </main>
+  <div id="toast" role="status" aria-live="polite"></div>
+  <script type="module" src="./app.js"></script>
+</body>
+</html>
