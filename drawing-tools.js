@@ -1,4 +1,5 @@
 const TOOLS = [
+  ["cursor","Cursor","⌖","عمومی"],["clear","Clear Drawings","⌫","مدیریت"],
   ["trend","Trend Line","／","خطوط"],["horizontal","Horizontal Line","―","خطوط"],["cross","Cross Line","＋","خطوط"],
   ["parallel","Parallel Channel","▤","خطوط"],["measure","Measure","↔","اندازه‌گیری"],
   ["hide","Hide All Drawings","◉","مدیریت"],["lock","Lock All Drawings","🔒","مدیریت"],["remove","Remove All Objects","⌫","مدیریت"],["hide-one","Hide Selected","◌","مدیریت"],["lock-one","Lock Selected","🔐","مدیریت"],["delete-one","Delete Selected","✕","مدیریت"],
@@ -33,7 +34,7 @@ export function mountDrawingTools({chart,candles,chartEl,onToast=()=>{},context=
   const coord=p=>({x:chart.timeScale().timeToCoordinate(p.time),y:candles.priceToCoordinate(p.price)});
   const validPoint=p=>p&&p.time!==undefined&&p.price!==null&&Number.isFinite(Number(p.price));
   function persist(){try{localStorage.setItem(storageKey(),JSON.stringify({version:3,hidden,locked,objects:objects.map(o=>({id:o.id,type:o.type,points:o.points,text:o.text||"",meta:o.meta||{},visible:o.visible!==false,locked:!!o.locked}))}));}catch(e){notify("ذخیره ترسیم‌ها در مرورگر ممکن نشد");}}
-  function closeMenu(){const panel=document.getElementById("drawing-menu-panel"),trigger=document.getElementById("drawing-menu-trigger");if(panel)panel.hidden=true;if(trigger)trigger.setAttribute("aria-expanded","false");}
+  function closeMenu(){/* The unified controls panel stays visible. */}
   function add(type,points,text="",meta={}){const item={id:(crypto.randomUUID?.()||String(Date.now())+String(Math.random()).slice(2)),type,points:points.map(p=>({time:p.time,price:Number(p.price)})),text,meta,visible:true,locked:false};objects.push(item);selectedId=item.id;render();persist();closeMenu();return item;}
   function loadSaved(){try{const raw=JSON.parse(localStorage.getItem(storageKey())||"null");if(!raw||![2,3].includes(raw.version)||!Array.isArray(raw.objects))return;hidden=!!raw.hidden;locked=!!raw.locked;objects=raw.objects.filter(o=>Array.isArray(o.points)&&o.points.length&&o.points.every(validPoint)).map((o,i)=>({id:String(o.id||("legacy-"+i)),type:String(o.type),points:o.points.map(p=>({time:p.time,price:Number(p.price)})),text:String(o.text||""),meta:o.meta&&typeof o.meta==="object"?o.meta:{},visible:o.visible!==false,locked:!!o.locked}));}catch{objects=[];}}
   function clear(){objects=[];pending=[];render();persist();}
@@ -267,29 +268,35 @@ export function mountDrawingTools({chart,candles,chartEl,onToast=()=>{},context=
   window.addEventListener("resize",render);
   chartEl.addEventListener("dblclick",e=>{if(active==="polyline"){e.preventDefault();finishPolyline();}});
   document.addEventListener("keydown",e=>{if(e.key==="Enter"&&active==="polyline")finishPolyline();if(e.key==="Escape"){pending=[];render();}});
-  const menu=document.getElementById("drawing-menu"),trigger=document.getElementById("drawing-menu-trigger"),panel=document.getElementById("drawing-menu-panel");
-  if(menu&&trigger&&panel){
+  const panel=document.getElementById("drawing-menu-panel");
+  if(panel){
     const groups=[...new Set(TOOLS.map(t=>t.group))];
-    groups.forEach(group=>{const section=document.createElement("section");section.className="draw-menu-group";const heading=document.createElement("div");heading.className="draw-menu-heading";heading.textContent=group;section.append(heading);
-      TOOLS.filter(t=>t.group===group).forEach(def=>{const button=document.createElement("button");button.type="button";button.className="draw-menu-item";button.dataset.drawTool=def.id;const icon=document.createElement("span");icon.className="draw-menu-icon";icon.textContent=def.icon;const label=document.createElement("span");label.textContent=def.label;button.append(icon,label);
+    groups.forEach(group=>{
+      const section=document.createElement("section");section.className="draw-menu-group";
+      const heading=document.createElement("div");heading.className="draw-menu-heading";heading.textContent=group;section.append(heading);
+      TOOLS.filter(t=>t.group===group).forEach(def=>{
+        const button=document.createElement("button");button.type="button";button.className="draw-menu-item";button.dataset.drawTool=def.id;
+        const icon=document.createElement("span");icon.className="draw-menu-icon";icon.textContent=def.icon;
+        const label=document.createElement("span");label.textContent=def.label;button.append(icon,label);
         button.addEventListener("click",()=>{
-          if(def.id==="hide"){hidden=!hidden;render();persist();closeMenu();notify(hidden?"ترسیم‌ها مخفی شدند":"ترسیم‌ها نمایش داده شدند");}
-          else if(def.id==="lock"){locked=!locked;objects.forEach(o=>o.locked=locked);persist();closeMenu();notify(locked?"ترسیم‌های فعلی قفل شدند":"قفل ترسیم‌های فعلی باز شد");}
-          else if(def.id==="remove"){clear();closeMenu();notify("همه اشیا حذف شدند");}
+          if(def.id==="clear"){clear();notify("همه ترسیم‌ها حذف شدند");}
+          else if(def.id==="cursor"){activate("cursor");}
+          else if(def.id==="hide"){hidden=!hidden;render();persist();notify(hidden?"ترسیم‌ها مخفی شدند":"ترسیم‌ها نمایش داده شدند");}
+          else if(def.id==="lock"){locked=!locked;objects.forEach(o=>o.locked=locked);persist();notify(locked?"ترسیم‌های فعلی قفل شدند":"قفل ترسیم‌های فعلی باز شد");}
+          else if(def.id==="remove"){clear();notify("همه اشیا حذف شدند");}
           else if(def.id==="hide-one"||def.id==="lock-one"||def.id==="delete-one"){
             const object=objects.find(o=>o.id===selectedId);
-            if(!object){notify("ابتدا یک ترسیم را انتخاب کن");closeMenu();return;}
+            if(!object){notify("ابتدا یک ترسیم را انتخاب کن");return;}
             if(def.id==="hide-one")object.visible=object.visible===false;
             if(def.id==="lock-one")object.locked=!object.locked;
             if(def.id==="delete-one"){objects=objects.filter(o=>o.id!==selectedId);selectedId=null;}
-            render();persist();closeMenu();notify("تغییر روی ترسیم انتخاب‌شده اعمال شد");
-          }
-          else activate(def.id);
-        });section.append(button);
-      });panel.append(section);
+            render();persist();notify("تغییر روی ترسیم انتخاب‌شده اعمال شد");
+          } else activate(def.id);
+        });
+        section.append(button);
+      });
+      panel.append(section);
     });
-    trigger.addEventListener("click",e=>{e.stopPropagation();panel.hidden=!panel.hidden;trigger.setAttribute("aria-expanded",String(!panel.hidden));});
-    document.addEventListener("click",e=>{if(!menu.contains(e.target)){panel.hidden=true;trigger.setAttribute("aria-expanded","false");}});
   }
   function setContext(next={}) {
     scope={...next};pending=[];selectedId=null;hidden=false;locked=false;objects=[];loadSaved();render();
