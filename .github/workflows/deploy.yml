@@ -1,7 +1,7 @@
 name: Deploy Chart Technical
 on:
   push:
-    branches: [main, feature/web-market-charts, feature/chart-tools-measurements, feature/chart-tools-trend-lines]
+    branches: [main, feature/web-market-charts, feature/chart-tools-measurements, feature/chart-tools-trend-lines, feature/import-lbank-futures-tools]
   workflow_dispatch:
 permissions:
   contents: read
