@@ -135,6 +135,8 @@ export function mountDrawingTools({chart,candles,chartEl,onToast=()=>{},context=
   }
   const {findHit,objectHitDistance}=createDrawingHitTester({xy,candles,chartEl,coord});
   chartEl.addEventListener("pointerdown",event=>{
+    // UI controls live inside chartEl; do not let chart hit-testing swallow their pointer events.
+    if(event.target.closest?.(".drawing-object-actions, #drawing-object-settings"))return;
     if(active!=="cursor"||event.target.closest?.("[data-anchor]"))return;
     const rect=chartEl.getBoundingClientRect(),p={x:event.clientX-rect.left,y:event.clientY-rect.top};
     const hit=findHit(p,18);
