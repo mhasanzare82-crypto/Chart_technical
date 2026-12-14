@@ -14,3 +14,46 @@ function updateMeta(data){const last=data.at(-1),prev=data.at(-2);$("last-price"
 async function load(){if(loading)return;loading=true;$("load").disabled=$("refresh").disabled=true;setStatus("در حال دریافت داده بازار…");try{const exchange=$("exchange").value,market=$("market").value;if(["KuCoin","Kraken","Coinbase"].includes(exchange)&&market==="futures")$("market").value="spot";const data=await fetchCandles({exchange,symbol:$("symbol").value,interval:$("interval").value,marketType:$("market").value,limit:300});candles.setData(data);volume.setData(data.map(x=>({time:x.time,value:x.volume,color:x.close>=x.open?"rgba(35,185,149,.45)":"rgba(225,91,104,.45)"})));drawingTools.refresh();if(!window.hasLoaded){chart.timeScale().fitContent();window.hasLoaded=true}updateMeta(data);setStatus("اتصال برقرار است · داده زنده");}catch(e){setStatus(e.message||String(e),true);toast(e.message||String(e))}finally{loading=false;$("load").disabled=$("refresh").disabled=false}}
 $("load").addEventListener("click",load);$("refresh").addEventListener("click",load);$("retry").addEventListener("click",load);$("symbol").addEventListener("keydown",e=>{if(e.key==="Enter")load()});$("exchange").addEventListener("change",()=>{if(["KuCoin","Kraken","Coinbase"].includes($("exchange").value))$("market").value="spot";$("stat-exchange").textContent=$("exchange").value});$("market").addEventListener("change",load);$("interval").addEventListener("change",()=>{document.querySelectorAll("[data-interval]").forEach(b=>b.classList.toggle("selected",b.dataset.interval===$("interval").value));load()});document.querySelectorAll("[data-interval]").forEach(b=>b.addEventListener("click",()=>{$("interval").value=b.dataset.interval;$("interval").dispatchEvent(new Event("change"))}));$("fit").addEventListener("click",()=>chart.timeScale().fitContent());const chartArea=chartEl.parentElement;const resizeChart=()=>{const width=chartArea.clientWidth,height=chartArea.clientHeight;if(width>0&&height>0){chart.applyOptions({width,height});drawingTools.refresh()}};window.addEventListener("resize",resizeChart);if("ResizeObserver" in window){const chartResizeObserver=new ResizeObserver(()=>requestAnimationFrame(resizeChart));chartResizeObserver.observe(chartArea)}requestAnimationFrame(()=>requestAnimationFrame(resizeChart));
 $("stat-exchange").textContent=$("exchange").value;$("stat-symbol").textContent=$("symbol").value;load();
+
+/* Accessible toolbar menus: timeframe selector and home panels. */
+const timeframeRoot=$("timeframe-menu");
+const timeframeTrigger=$("timeframe-menu-trigger");
+const timeframePanel=$("timeframe-menu-panel");
+const homePanelsRoot=$("home-panels-menu");
+const homePanelsTrigger=$("home-panels-trigger");
+const homePanelsPopover=$("home-panels-popover");
+function closeToolbarMenus(except){
+  if(except!=="timeframe"){timeframePanel.hidden=true;timeframeTrigger.setAttribute("aria-expanded","false")}
+  if(except!=="panels"){homePanelsPopover.hidden=true;homePanelsTrigger.setAttribute("aria-expanded","false")}
+}
+timeframeTrigger.addEventListener("click",event=>{
+  event.stopPropagation();
+  const opening=timeframePanel.hidden;
+  closeToolbarMenus("timeframe");
+  timeframePanel.hidden=!opening;
+  timeframeTrigger.setAttribute("aria-expanded",String(opening));
+});
+homePanelsTrigger.addEventListener("click",event=>{
+  event.stopPropagation();
+  const opening=homePanelsPopover.hidden;
+  closeToolbarMenus("panels");
+  homePanelsPopover.hidden=!opening;
+  homePanelsTrigger.setAttribute("aria-expanded",String(opening));
+});
+timeframePanel.querySelectorAll("[data-interval]").forEach(button=>button.addEventListener("click",()=>{
+  timeframeTrigger.querySelector("span").textContent=button.dataset.interval;
+  closeToolbarMenus();
+}));
+homePanelsPopover.querySelectorAll("[data-panel-target]").forEach(button=>button.addEventListener("click",()=>{
+  const target=button.dataset.panelTarget;
+  homePanelsPopover.querySelectorAll("[data-panel-target]").forEach(item=>item.classList.toggle("active",item===button));
+  homePanelsPopover.querySelectorAll("[data-panel]").forEach(panel=>{panel.hidden=panel.dataset.panel!==target});
+  const selected=homePanelsPopover.querySelector('[data-panel="'+target+'"]');
+  if(selected)selected.hidden=false;
+}));
+document.addEventListener("click",event=>{
+  if(!timeframeRoot.contains(event.target)&&!homePanelsRoot.contains(event.target))closeToolbarMenus();
+});
+document.addEventListener("keydown",event=>{
+  if(event.key==="Escape")closeToolbarMenus();
+});
