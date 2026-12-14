@@ -40,19 +40,25 @@ export function mountDrawingTools({chart,candles,chartEl,onToast=()=>{},context=
   function add(type,points,text="",meta={}){const item={id:(crypto.randomUUID?.()||String(Date.now())+String(Math.random()).slice(2)),type,points:points.map(p=>({time:p.time,price:Number(p.price)})),text,meta,visible:true,locked:false};objects.push(item);selectedId=item.id;render();persist();closeMenu();return item;}
   function loadSaved(){
     try{
-      const sources=[localStorage.getItem(storageKey()),...legacyStorageKeys().map(key=>localStorage.getItem(key)),localStorage.getItem(KEY)];
-      const seen=new Set();objects=[];hidden=false;locked=false;
-      for(const source of sources){
-        if(!source)continue;
-        const raw=JSON.parse(source);
+      const legacyKeys=legacyStorageKeys();
+      const sources=[localStorage.getItem(storageKey()),...legacyKeys.map(key=>localStorage.getItem(key)),localStorage.getItem(KEY)];
+      const seen=new Set();objects=[];hidden=false;locked=false;let migratedLegacy=false;
+      for(let sourceIndex=0;sourceIndex<sources.length;sourceIndex++){
+        const source=sources[sourceIndex];if(!source)continue;
+        let raw;try{raw=JSON.parse(source)}catch{continue;}
         if(!raw||![2,3].includes(raw.version)||!Array.isArray(raw.objects))continue;
+        if(sourceIndex>0)migratedLegacy=true;
         hidden=hidden||!!raw.hidden;locked=locked||!!raw.locked;
         raw.objects.filter(o=>Array.isArray(o.points)&&o.points.length&&o.points.every(validPoint)).forEach((o,i)=>{
           const id=String(o.id||("legacy-"+i));if(seen.has(id))return;seen.add(id);
           objects.push({id,type:String(o.type),points:o.points.map(p=>({time:p.time,price:Number(p.price)})),text:String(o.text||""),meta:o.meta&&typeof o.meta==="object"?o.meta:{},visible:o.visible!==false,locked:!!o.locked});
         });
       }
-      if(objects.length)persist();
+      if(migratedLegacy){
+        persist();
+        legacyKeys.forEach(key=>localStorage.removeItem(key));
+        localStorage.removeItem(KEY);
+      }else if(objects.length)persist();
     }catch{objects=[];}
   }
   function clear(){objects=[];pending=[];render();persist();}
