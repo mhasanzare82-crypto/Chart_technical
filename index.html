@@ -26,11 +26,15 @@
         <div id="timeframe-menu" class="timeframe-menu">
           <button id="timeframe-menu-trigger" class="timeframe-menu-trigger" type="button" aria-expanded="false" aria-controls="timeframe-menu-panel" title="انتخاب تایم‌فریم"><span>15m</span><span class="menu-caret">⌄</span></button>
           <div id="timeframe-menu-panel" class="timeframe-menu-panel" hidden aria-label="انتخاب تایم‌فریم">
-            <button data-interval="1m">1m</button><button data-interval="1h">1H</button>
-            <button data-interval="5m">5m</button><button data-interval="4h">4H</button>
-            <button data-interval="15m" class="selected">15m</button><button data-interval="1d">1D</button>
-            <button data-interval="30m">30m</button><button data-interval="1w">1W</button>
-            <button data-interval="1M">1M</button>
+            <button type="button" data-interval="1m">1m</button>
+            <button type="button" data-interval="5m">5m</button>
+            <button type="button" data-interval="15m" class="selected">15m</button>
+            <button type="button" data-interval="30m">30m</button>
+            <button type="button" data-interval="1h">1H</button>
+            <button type="button" data-interval="4h">4H</button>
+            <button type="button" data-interval="1d">1D</button>
+            <button type="button" data-interval="1w">1W</button>
+            <button type="button" data-interval="1M">1M</button>
           </div>
         </div>
         <span class="spacer"></span>
@@ -83,6 +87,6 @@
     </section>
   </main>
   <div id="toast" role="status" aria-live="polite"></div>
-  <script type="module" src="./app.js?v=20261215-3"></script>
+  <script type="module" src="./app.js?v=20261215-4"></script>
 </body>
 </html>
