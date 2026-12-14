@@ -1,0 +1,22 @@
+name: Validate Chart Technical
+on:
+  push:
+    branches: [feature/chart-tools-measurements]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  syntax:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Check JavaScript module syntax
+        run: |
+          node --check --input-type=module < app.js
+          node --check --input-type=module < drawing-tools.js
+          node --check --input-type=module < adapters.js
