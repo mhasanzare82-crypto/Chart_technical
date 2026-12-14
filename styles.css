@@ -69,3 +69,39 @@ body{min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;overf
 }
 
 /* Keep the chart canvas stretched to the full available panel height. */
+
+
+/* Corrected layout: preserve original app structure, relocate market metadata into CT header. */
+body{min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;overflow:hidden}
+.topbar{flex:0 0 auto;display:flex;align-items:center;gap:14px;min-height:66px}
+.topbar>.brand{flex:0 0 auto}
+.topbar>.chart-heading{display:flex;align-items:center;justify-content:space-between;gap:14px;flex:1 1 auto;min-width:0;padding:0 12px;border:0;background:transparent}
+.topbar .instrument{font-size:13px}
+.topbar .price-line{justify-content:flex-start;margin-top:1px}
+.topbar .price-line strong{font-size:15px}
+.topbar .chart-meta{align-items:flex-start;gap:3px;font-size:10px}
+.workspace{flex:1 1 auto;min-height:0;height:auto;display:grid;grid-template-columns:minmax(0,1fr);padding:8px;overflow:hidden}
+.chart-panel{display:flex;flex-direction:column;min-height:0;height:100%;overflow:visible}
+.chart-panel>.timebar{flex:0 0 42px}
+.chart-panel>.chart-area{flex:1 1 auto;height:auto;min-height:0}
+.chart-panel>#chart{min-height:0}
+.chart-panel>.chart-area>#chart{height:100%;min-height:0}
+@media(max-width:900px){
+ body{overflow:hidden}
+ .topbar{flex-wrap:wrap;gap:7px;padding:8px 10px}
+ .topbar>.brand{flex:0 0 auto}
+ .topbar>.chart-heading{flex:1 1 180px;padding:0 4px}
+ .workspace{display:flex;flex:1 1 auto;min-height:0;overflow:hidden;padding:5px}
+ .chart-panel{flex:1 1 auto;min-height:0}
+ .chart-panel>.chart-area{flex:1 1 auto;min-height:0;height:auto}
+}
+@media(max-width:520px){
+ .topbar{min-height:0;padding:7px;gap:6px}
+ .topbar>.chart-heading{flex:1 1 150px;gap:5px}
+ .topbar .instrument{font-size:11px}
+ .topbar .price-line strong{font-size:13px}
+ .topbar .chart-meta{font-size:9px}
+ .workspace{padding:3px}
+ .chart-panel>.timebar{flex-basis:40px}
+ .chart-panel>.chart-area{min-height:0}
+}
