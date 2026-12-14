@@ -72,7 +72,8 @@ export function mountDrawingTools({chart,candles,chartEl,onToast=()=>{}}) {
     else notify("این ابزار هنوز نقطه معتبر دریافت نکرده است");
   }
   function renderPreview(){render();if(pending.length>1){const c=xy(pending);if(c.every(q=>q.x!=null&&q.y!=null))el("polyline",{points:c.map(q=>q.x+","+q.y).join(" "),fill:"none",stroke:"#67b7ff","stroke-width":2,"stroke-dasharray":"5 4"});}}
-  document.querySelectorAll(".tool").forEach(button=>button.addEventListener("click",()=>{const id=button.dataset.tool;if(id==="clear"){clear();notify("همه ترسیم‌ها حذف شدند");return;}activate(id||"cursor");document.querySelectorAll(".tool").forEach(x=>x.classList.toggle("active",x===button));}));\n  chart.subscribeClick(click);
+  document.querySelectorAll(".tool").forEach(button=>button.addEventListener("click",()=>{const id=button.dataset.tool;if(id==="clear"){clear();notify("همه ترسیم‌ها حذف شدند");return;}activate(id||"cursor");document.querySelectorAll(".tool").forEach(x=>x.classList.toggle("active",x===button));}));
+  chart.subscribeClick(click);
   chart.timeScale().subscribeVisibleTimeRangeChange(render);
   chart.timeScale().subscribeVisibleLogicalRangeChange(render);
   window.addEventListener("resize",render);
