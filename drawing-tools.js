@@ -1,44 +1,20 @@
-const TOOLS = [
-  ["cursor","Cursor","⌖","عمومی"],["clear","Clear Drawings","⌫","مدیریت"],
-  ["trend","Trend Line","／","خطوط"],["horizontal","Horizontal Line","―","خطوط"],["cross","Cross Line","＋","خطوط"],
-  ["parallel","Parallel Channel","▤","خطوط"],["measure","Measure","↔","اندازه‌گیری"],
-  ["hide","Hide All Drawings","◉","مدیریت"],["lock","Lock All Drawings","🔒","مدیریت"],["remove","Remove All Objects","⌫","مدیریت"],["hide-one","Hide Selected","◌","مدیریت"],["lock-one","Lock Selected","🔐","مدیریت"],["delete-one","Delete Selected","✕","مدیریت"],
-  ["fib","Fib Retracement","⌁","فیبوناچی"],["fibext","Trend-Based Fib Extension","⋰","فیبوناچی"],["fibchannel","Fib Channel","▥","فیبوناچی"],
-  ["long","Long Position","↗","معاملاتی"],["short","Short Position","↘","معاملاتی"],["range","Date and Price Range","▱","اندازه‌گیری"],
-  ["rectangle","Rectangle","▭","اشکال"],["polyline","Polyline","⌁","اشکال"],["triangle","Triangle","△","اشکال"],["text","Text","T","اشکال"]
-].map(([id,label,icon,group])=>({id,label,icon,group}));
+import {TOOLS,DEFAULT_TOOL_SETTINGS} from "./drawing-tool-registry.js";
+import {createToolSettingsStore} from "./drawing-settings.js";
+import {createDrawingPersistence} from "./drawing-persistence.js";
+
 
 export function mountDrawingTools({chart,candles,chartEl,onToast=()=>{},context={exchange:"",symbol:"",market:"",interval:""}}) {
-  const KEY="chart-technical-drawings-v2";
-  const SETTINGS_KEY="chart-technical-tool-settings-v1";
-  const DEFAULT_TOOL_SETTINGS={
-    trend:{color:"#e5b454",width:2,dash:"solid"},
-    horizontal:{color:"#e5b454",width:1.5,dash:"dashed"},
-    cross:{color:"#67b7ff",width:1.5,dash:"dashed"},
-    parallel:{color:"#67b7ff",width:1.8,fill:"#67b7ff",opacity:8},
-    measure:{color:"#67b7ff",width:1.8},
-    fib:{color:"#a78bfa",width:1.2,levels:[0,.236,.382,.5,.618,.786,1]},
-    fibext:{color:"#a78bfa",width:1.2,levels:[0,.618,1,1.618,2,2.618]},
-    fibchannel:{color:"#a78bfa",width:1.2,levels:[0,.382,.5,.618,1]},
-    long:{color:"#23b995",fill:"#23b995",opacity:13,stopPercent:.5,targetPercent:1},
-    short:{color:"#e15b68",fill:"#e15b68",opacity:13,stopPercent:.5,targetPercent:1},
-    rectangle:{color:"#67b7ff",fill:"#67b7ff",width:1.8,opacity:15},
-    range:{color:"#67b7ff",fill:"#67b7ff",width:1.8,opacity:15},
-    polyline:{color:"#e5b454",width:2},
-    triangle:{color:"#67b7ff",fill:"#67b7ff",width:1.8,opacity:15},
-    text:{color:"#67b7ff",fontSize:13}
-  };
-  let toolSettings={};
-  try{toolSettings=JSON.parse(localStorage.getItem(SETTINGS_KEY)||"{}")||{};}catch{toolSettings={};}
-  const settingsFor=type=>({... (DEFAULT_TOOL_SETTINGS[type]||{color:"#e5b454",width:2,fill:"#67b7ff",opacity:15}),...(toolSettings[type]||{})});
-  const saveToolSettings=()=>{try{localStorage.setItem(SETTINGS_KEY,JSON.stringify(toolSettings));}catch{notify("ذخیره تنظیمات ابزار ممکن نشد");}};
   let scope={...context};
-  const scopeParts=()=>[scope.exchange,scope.market,scope.symbol].map(v=>String(v||"").trim().toUpperCase().replace(/[^A-Z0-9_-]/g,"_"));
-  const storageKey=()=>KEY+":"+scopeParts().join(":");
-  const legacyStorageKeys=()=>[scope.interval,"1m","5m","15m","30m","1h","4h","1d","1w","1M"].filter(Boolean).map(interval=>KEY+":"+[...scopeParts(),String(interval).trim().toUpperCase().replace(/[^A-Z0-9_-]/g,"_")].join(":"));
   const ns="http://www.w3.org/2000/svg";
   let active="cursor", pending=[], objects=[], hidden=false, locked=false, selectedId=null, dragging=null;
   const notify=onToast;
+  const toolStore=createToolSettingsStore({notify});
+  const toolSettings=toolStore.settings;
+  const settingsFor=toolStore.settingsFor;
+  const saveToolSettings=toolStore.save;
+  const persistence=createDrawingPersistence({getScope:()=>scope,getState:()=>({objects,hidden,locked}),setState:next=>{objects=next.objects;hidden=next.hidden;locked=next.locked;},notify});
+  const persist=persistence.persist;
+  const loadSaved=persistence.loadSaved;
   const svg=document.createElementNS(ns,"svg");
   svg.setAttribute("class","chart-drawing-overlay");
   svg.setAttribute("aria-label","ترسیم‌های نمودار");
@@ -122,32 +98,6 @@ export function mountDrawingTools({chart,candles,chartEl,onToast=()=>{},context=
   const fmt=n=>Number(n).toLocaleString("en-US",{maximumFractionDigits:6});
   const coord=p=>({x:chart.timeScale().timeToCoordinate(p.time),y:candles.priceToCoordinate(p.price)});
   const validPoint=p=>p&&p.time!==undefined&&p.price!==null&&Number.isFinite(Number(p.price));
-  function persist(){try{localStorage.setItem(storageKey(),JSON.stringify({version:3,hidden,locked,objects:objects.map(o=>({id:o.id,type:o.type,points:o.points,text:o.text||"",meta:o.meta||{},visible:o.visible!==false,locked:!!o.locked}))}));}catch(e){notify("ذخیره ترسیم‌ها در مرورگر ممکن نشد");}}
-  function closeMenu(){const panel=document.getElementById("drawing-menu-panel"),trigger=document.getElementById("drawing-menu-trigger");if(panel)panel.hidden=true;if(trigger)trigger.setAttribute("aria-expanded","false");}
-  function add(type,points,text="",meta={}){const item={id:(crypto.randomUUID?.()||String(Date.now())+String(Math.random()).slice(2)),type,points:points.map(p=>({time:p.time,price:Number(p.price)})),text,meta:{...settingsFor(type),...meta},visible:true,locked:false};objects.push(item);selectedId=item.id;render();persist();closeMenu();return item;}
-  function loadSaved(){
-    try{
-      const legacyKeys=legacyStorageKeys();
-      const sources=[localStorage.getItem(storageKey()),...legacyKeys.map(key=>localStorage.getItem(key)),localStorage.getItem(KEY)];
-      const seen=new Set();objects=[];hidden=false;locked=false;let migratedLegacy=false;
-      for(let sourceIndex=0;sourceIndex<sources.length;sourceIndex++){
-        const source=sources[sourceIndex];if(!source)continue;
-        let raw;try{raw=JSON.parse(source)}catch{continue;}
-        if(!raw||![2,3].includes(raw.version)||!Array.isArray(raw.objects))continue;
-        if(sourceIndex>0)migratedLegacy=true;
-        hidden=hidden||!!raw.hidden;locked=locked||!!raw.locked;
-        raw.objects.filter(o=>Array.isArray(o.points)&&o.points.length&&o.points.every(validPoint)).forEach((o,i)=>{
-          const id=String(o.id||("legacy-"+i));if(seen.has(id))return;seen.add(id);
-          objects.push({id,type:String(o.type),points:o.points.map(p=>({time:p.time,price:Number(p.price)})),text:String(o.text||""),meta:o.meta&&typeof o.meta==="object"?o.meta:{},visible:o.visible!==false,locked:!!o.locked});
-        });
-      }
-      if(migratedLegacy){
-        persist();
-        legacyKeys.forEach(key=>localStorage.removeItem(key));
-        localStorage.removeItem(KEY);
-      }else if(objects.length)persist();
-    }catch{objects=[];}
-  }
   function clear(){objects=[];pending=[];render();persist();}
   function xy(points){return points.map(coord);}
   function nodeText(x,y,text,color="#dce8f5",size=11){const t=el("text",{x,y,fill:color,"font-size":size,"font-family":"system-ui, sans-serif","paint-order":"stroke","stroke":"#111923","stroke-width":3,"stroke-linejoin":"round"});t.textContent=text;return t;}
