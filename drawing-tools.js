@@ -82,16 +82,13 @@ export function mountDrawingTools({chart,candles,chartEl,onToast=()=>{}}) {
   document.addEventListener("keydown",e=>{if(e.key==="Enter"&&active==="polyline")finishPolyline();if(e.key==="Escape"){pending=[];render();}});
   const menu=document.getElementById("drawing-menu"),trigger=document.getElementById("drawing-menu-trigger"),panel=document.getElementById("drawing-menu-panel");
   if(menu&&trigger&&panel){
-    const groups=[...new Set(TOOLS.map(t=>t.group))];
-    groups.forEach(group=>{const section=document.createElement("section");section.className="draw-menu-group";const heading=document.createElement("div");heading.className="draw-menu-heading";heading.textContent=group;section.append(heading);
-      TOOLS.filter(t=>t.group===group).forEach(def=>{const button=document.createElement("button");button.type="button";button.className="draw-menu-item";button.dataset.drawTool=def.id;const icon=document.createElement("span");icon.className="draw-menu-icon";icon.textContent=def.icon;const label=document.createElement("span");label.textContent=def.label;button.append(icon,label);
-        button.addEventListener("click",()=>{
-          if(def.id==="hide"){hidden=!hidden;render();persist();closeMenu();notify(hidden?"ترسیم‌ها مخفی شدند":"ترسیم‌ها نمایش داده شدند");}
-          else if(def.id==="lock"){locked=!locked;persist();closeMenu();notify(locked?"ترسیم‌های فعلی قفل شدند":"قفل ترسیم‌های فعلی باز شد");}
-          else if(def.id==="remove"){clear();closeMenu();notify("همه اشیا حذف شدند");}
-          else activate(def.id);
-        });section.append(button);
-      });panel.append(section);
+    TOOLS.forEach(def=>{const button=document.createElement("button");button.type="button";button.className="draw-menu-item";button.dataset.drawTool=def.id;button.title=def.label;button.setAttribute("aria-label",def.label);const icon=document.createElement("span");icon.className="draw-menu-icon";icon.textContent=def.icon;button.append(icon);
+      button.addEventListener("click",()=>{
+        if(def.id==="hide"){hidden=!hidden;render();persist();closeMenu();notify(hidden?"ترسیم‌ها مخفی شدند":"ترسیم‌ها نمایش داده شدند");}
+        else if(def.id==="lock"){locked=!locked;persist();closeMenu();notify(locked?"ترسیم‌های فعلی قفل شدند":"قفل ترسیم‌های فعلی باز شد");}
+        else if(def.id==="remove"){clear();closeMenu();notify("همه اشیا حذف شدند");}
+        else {activate(def.id);closeMenu();}
+      });panel.append(button);
     });
     trigger.addEventListener("click",e=>{e.stopPropagation();panel.hidden=!panel.hidden;trigger.setAttribute("aria-expanded",String(!panel.hidden));});
     document.addEventListener("click",e=>{if(!menu.contains(e.target)){panel.hidden=true;trigger.setAttribute("aria-expanded","false");}});
