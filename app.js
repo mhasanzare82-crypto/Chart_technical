@@ -50,6 +50,8 @@ homePanelsPopover.querySelectorAll("[data-panel-target]").forEach(button=>button
   homePanelsPopover.querySelectorAll("[data-panel]").forEach(panel=>{panel.hidden=panel.dataset.panel!==target});
   const selected=homePanelsPopover.querySelector('[data-panel="'+target+'"]');
   if(selected)selected.hidden=false;
+  const hint=homePanelsPopover.querySelector(".home-panel-hint");
+  if(hint)hint.hidden=true;
 }));
 document.addEventListener("click",event=>{
   if(!timeframeRoot.contains(event.target)&&!homePanelsRoot.contains(event.target))closeToolbarMenus();
