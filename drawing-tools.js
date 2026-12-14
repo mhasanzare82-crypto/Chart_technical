@@ -34,8 +34,8 @@ export function mountDrawingTools({chart,candles,chartEl,onToast=()=>{}}){
     const line=candles.createPriceLine({price,title,color,lineWidth:1,lineStyle:style,axisLabelVisible:true});
     const item={kind:"price",line,visible:true,locked:false};objects.push(item);return item;
   };
-  function setVisible(item,visible){item.visible=visible;if(item.kind==="series")item.series.applyOptions({visible});else if(item.kind==="price")item.line.applyOptions({axisLabelVisible:visible,lineVisible:visible});else if(item.kind==="dom")item.element.style.display=visible?"block":"none";}
-  function clear(){objects.forEach(o=>{try{if(o.kind==="series")chart.removeSeries(o.series);else if(o.kind==="price")candles.removePriceLine(o.line);else if(o.kind==="dom")o.element.remove()}catch{}});objects=[];pending=[];persist();}
+  function setVisible(item,visible){item.visible=visible;if(item.kind==="series")item.series.applyOptions({visible});else if(item.kind==="price")item.line.applyOptions({axisLabelVisible:visible,lineVisible:visible});else if(item.kind==="dom"||item.kind==="svg")item.element.style.display=visible?"block":"none";}
+  function clear(){objects.forEach(o=>{try{if(o.kind==="series")chart.removeSeries(o.series);else if(o.kind==="price")candles.removePriceLine(o.line);else if(o.kind==="dom"||o.kind==="svg")o.element.remove()}catch{}});objects=[];pending=[];persist();}
   function persist(){
     // Persist the user's chart-tool selection and basic object metadata without serializing chart internals.
     try{localStorage.setItem(storageKey,JSON.stringify({version:1,objects:objects.length,hidden,locked}))}catch{}
@@ -47,6 +47,19 @@ export function mountDrawingTools({chart,candles,chartEl,onToast=()=>{}}){
     return price==null?null:{time:param.time,price};
   }
   function connect(points,color){makeLine(points,color,2); }
+  function svgShape(points){
+    const ns="http://www.w3.org/2000/svg",svg=document.createElementNS(ns,"svg"),shape=document.createElementNS(ns,"polyline");
+    svg.setAttribute("class","chart-drawing-overlay");svg.setAttribute("aria-hidden","true");
+    shape.setAttribute("fill","rgba(103,183,255,.07)");shape.setAttribute("stroke","#67b7ff");shape.setAttribute("stroke-width","2");
+    shape.setAttribute("vector-effect","non-scaling-stroke");svg.append(shape);chartEl.append(svg);
+    const item={kind:"svg",element:svg,shape,points,visible:true,locked:false};objects.push(item);refreshOverlay(item);return item;
+  }
+  function refreshOverlay(item){
+    const coords=item.points.map(p=>({x:chart.timeScale().timeToCoordinate(p.time),y:candles.priceToCoordinate(p.price)}));
+    if(coords.some(p=>p.x==null||p.y==null)){item.element.style.display="none";return}
+    item.element.style.display=item.visible?"block":"none";item.shape.setAttribute("points",coords.map(p=>p.x+","+p.y).join(" "));
+  }
+  function refreshOverlays(){objects.forEach(o=>{if(o.kind==="dom"){const x=chart.timeScale().timeToCoordinate(o.time);if(x!=null){o.element.style.left=x+"px";o.element.style.display=o.visible?"block":"none"}else o.element.style.display="none"}else if(o.kind==="svg")refreshOverlay(o)})}
   function fibLevels(a,b){
     const levels=[0,0.236,0.382,0.5,0.618,0.786,1], diff=b.price-a.price;
     levels.forEach(v=>priceLine(a.price+diff*v,"Fib "+(v*100).toFixed(1)+"%","#8b9cf6",LightweightCharts.LineStyle.Dotted));
@@ -73,15 +86,17 @@ export function mountDrawingTools({chart,candles,chartEl,onToast=()=>{}}){
       case "fib": fibLevels(pts[0],pts[1]);break;
       case "fibext": {const [a,b,c]=pts;const d=b.price-a.price;[0,0.618,1,1.618,2,2.618].forEach(v=>priceLine(c.price+d*v,"Ext "+v,"#a78bfa",LightweightCharts.LineStyle.Dotted));break}
       case "fibchannel": {const [a,b,c]=pts;fibLevels(a,b);const offset=c.price-a.price;[0.382,0.5,0.618,1].forEach(v=>priceLine(c.price+offset*v,"Channel "+v,"#a78bfa",LightweightCharts.LineStyle.Dotted));break}
-      case "parallel": {const [a,b,c]=pts,offset=c.price-a.price;connect([a,b],"#67b7ff");connect([{time:a.time,price:a.price+offset},{time:b.time,price:b.price+offset}],"#67b7ff");connect([a,{time:a.time,price:a.price+offset}],"#67b7ff");break}
-      case "rectangle": {const [a,b]=pts,lo=Math.min(a.price,b.price),hi=Math.max(a.price,b.price);connect([{time:a.time,price:lo},{time:b.time,price:lo},{time:b.time,price:hi},{time:a.time,price:hi},{time:a.time,price:lo}],"#67b7ff");break}
-      case "triangle": {const [a,b,c]=pts;connect([a,b,c,a],"#67b7ff");break}
+      case "parallel": {const [a,b,c]=pts,offset=c.price-a.price;svgShape([a,b,{time:b.time,price:b.price+offset},{time:a.time,price:a.price+offset},a]);break}
+      case "rectangle": {const [a,b]=pts;svgShape([a,{time:b.time,price:a.price},b,{time:a.time,price:b.price},a]);break}
+      case "triangle": {const [a,b,c]=pts;svgShape([a,b,c,a]);break}
       case "long": case "short": {const [entry,stop,target]=pts;const isLong=active==="long";priceLine(entry.price,(isLong?"LONG":"SHORT")+" Entry","#67b7ff");priceLine(stop.price,"Stop","#e15b68");priceLine(target.price,"Target","#23b995");const risk=Math.abs(entry.price-stop.price),reward=Math.abs(target.price-entry.price);notify("ریسک/بازده: "+(risk? (reward/risk).toFixed(2):"—")+" R");break}
     }
     persist();
   }
   chart.subscribeClick(handleClick);
-  chart.timeScale().subscribeVisibleTimeRangeChange(()=>objects.filter(o=>o.kind==="dom").forEach(o=>{const x=chart.timeScale().timeToCoordinate(o.time);if(x!=null)o.element.style.left=x+"px";else o.element.style.display="none"}));
+  chart.timeScale().subscribeVisibleTimeRangeChange(refreshOverlays);
+  chart.timeScale().subscribeVisibleLogicalRangeChange(refreshOverlays);
+  window.addEventListener("resize",refreshOverlays);
   const menu=document.getElementById("drawing-menu");
   const trigger=document.getElementById("drawing-menu-trigger");
   const panel=document.getElementById("drawing-menu-panel");
