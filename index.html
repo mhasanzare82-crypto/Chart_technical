@@ -10,9 +10,21 @@
 </head>
 <body>
   <header class="topbar">
-    <a class="brand" href="./" aria-label="Chart Technical">
-      <span class="brand-mark">CT</span><span>Chart <b>Technical</b></span>
-    </a>
+    <section class="brand-section" aria-label="اطلاعات Chart Technical">
+      <a class="brand" href="./" aria-label="Chart Technical">
+        <span class="brand-mark">CT</span><span>Chart <b>Technical</b></span>
+      </a>
+      <div class="brand-market-info">
+        <div class="brand-instrument" id="instrument">BTCUSDT <span>Binance · Futures</span></div>
+        <div class="brand-price-line"><strong id="last-price">—</strong><span id="last-change">در انتظار داده بازار</span></div>
+        <div class="brand-status-line">
+          <span id="data-status" class="status">آماده اتصال</span>
+          <span id="updated-at">—</span>
+          <span id="candle-count">۰ کندل</span>
+          <span class="chart-engine-label">TradingView Lightweight Charts</span>
+        </div>
+      </div>
+    </section>
     <div class="market-controls">
       <label class="symbol-wrap"><span>نماد</span><input id="symbol" value="BTCUSDT" spellcheck="false" autocomplete="off"></label>
       <label><span>صرافی</span><select id="exchange">
@@ -31,11 +43,6 @@
   </header>
   <main class="workspace">
     <section class="chart-panel">
-      <div class="chart-heading">
-        <div><div class="instrument" id="instrument">BTCUSDT <span>Binance · Futures</span></div>
-          <div class="price-line"><strong id="last-price">—</strong><span id="last-change">در انتظار داده بازار</span></div></div>
-        <div class="chart-meta"><span id="data-status" class="status">آماده اتصال</span><span id="updated-at">—</span></div>
-      </div>
       <nav class="timebar" aria-label="تایم فریم سریع">
         <span>بازه:</span><button data-interval="1m">1m</button><button data-interval="5m">5m</button>
         <button data-interval="15m" class="selected">15m</button><button data-interval="1h">1H</button>
@@ -51,7 +58,6 @@
       <div class="chart-area">
         <div id="chart" role="img" aria-label="نمودار کندل استیک بازار"></div>
       </div>
-      <footer class="chart-footer"><span id="candle-count">۰ کندل</span><span>نمودارها با TradingView Lightweight Charts</span></footer>
     </section>
     <aside class="side-panel">
       <section class="panel-card"><h2>اطلاعات بازار</h2><dl>
