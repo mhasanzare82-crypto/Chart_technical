@@ -23,17 +23,7 @@
         <div class="chart-meta"><span id="data-status" class="status">آماده اتصال</span><span id="updated-at">—</span></div>
       </div>
 <nav class="timebar" aria-label="تایم‌فریم و ابزارهای نمودار">
-        <div class="chart-quick-controls" aria-label="تنظیمات سریع نمودار">
-          <div class="chart-market-group">
-            <label class="compact-market-control symbol-control" title="نماد"><span>نماد</span><input id="symbol" value="BTCUSDT" spellcheck="false" autocomplete="off" aria-label="نماد"></label>
-            <label class="compact-market-control exchange-control" title="صرافی"><span>صرافی</span><select id="exchange" aria-label="صرافی">
-              <option>Binance</option><option>Bybit</option><option>OKX</option><option>Bitget</option>
-              <option>KuCoin</option><option>Kraken</option><option>Coinbase</option><option>LBank</option>
-              <optgroup label="بروکرها"><option value="IG">IG</option><option value="FXCM">FXCM</option><option value="OANDA">OANDA</option><option value="FOREXCOM">FOREX.com</option></optgroup>
-            </select></label>
-            <label class="compact-market-control market-control" title="نوع بازار"><span>بازار</span><select id="market" aria-label="نوع بازار"><option value="futures">فیوچرز</option><option value="spot">اسپات</option></select></label>
-          </div>
-          <div id="timeframe-menu" class="timeframe-menu">
+        <div id="timeframe-menu" class="timeframe-menu">
           <button id="timeframe-menu-trigger" class="timeframe-menu-trigger" type="button" aria-expanded="false" aria-controls="timeframe-menu-panel" title="انتخاب تایم‌فریم"><span>15m</span><span class="menu-caret">⌄</span></button>
           <div id="timeframe-menu-panel" class="timeframe-menu-panel" hidden aria-label="انتخاب تایم‌فریم">
             <button data-interval="1m">1m</button><button data-interval="1h">1H</button>
@@ -43,11 +33,24 @@
             <button data-interval="1M">1M</button>
           </div>
         </div>
-          <input id="interval" class="visually-hidden" type="hidden" value="15m">
-          <button id="load" class="primary compact-load">نمایش</button>
-        </div>
         <span class="spacer"></span>
-        <div id="home-panels-menu" class="home-panels-menu">
+        <div id="market-settings-menu" class="market-settings-menu">
+          <button id="market-settings-trigger" class="market-settings-trigger" type="button" aria-label="تنظیمات نماد، صرافی و بازار" title="تنظیمات بازار" aria-expanded="false" aria-controls="market-settings-popover"><span aria-hidden="true">⚙</span></button>
+          <div id="market-settings-popover" class="market-settings-popover" hidden>
+            <div class="market-settings-fields">
+              <label class="compact-market-control symbol-control" title="نماد"><span>نماد</span><input id="symbol" value="BTCUSDT" spellcheck="false" autocomplete="off" aria-label="نماد"></label>
+              <label class="compact-market-control exchange-control" title="صرافی"><span>صرافی</span><select id="exchange" aria-label="صرافی">
+                <option>Binance</option><option>Bybit</option><option>OKX</option><option>Bitget</option>
+                <option>KuCoin</option><option>Kraken</option><option>Coinbase</option><option>LBank</option>
+                <optgroup label="بروکرها"><option value="IG">IG</option><option value="FXCM">FXCM</option><option value="OANDA">OANDA</option><option value="FOREXCOM">FOREX.com</option></optgroup>
+              </select></label>
+              <label class="compact-market-control market-control" title="نوع بازار"><span>بازار</span><select id="market" aria-label="نوع بازار"><option value="futures">فیوچرز</option><option value="spot">اسپات</option></select></label>
+            </div>
+            <button id="load" class="primary compact-load">نمایش نمودار</button>
+          </div>
+        </div>
+        <input id="interval" class="visually-hidden" type="hidden" value="15m">
+                <div id="home-panels-menu" class="home-panels-menu">
           <button id="home-panels-trigger" class="home-panels-trigger" type="button" aria-label="بخش‌های برنامه" aria-expanded="false" aria-controls="home-panels-popover" title="بخش‌های برنامه"><span aria-hidden="true">▦</span></button>
           <div id="home-panels-popover" class="home-panels-popover" hidden>
             <div class="home-panels-icons" role="group" aria-label="انتخاب بخش">
@@ -68,10 +71,12 @@
             </div>
           </div>
         </div>
-        <div id="drawing-menu" class="drawing-menu">
+
+                <div id="drawing-menu" class="drawing-menu">
           <button id="drawing-menu-trigger" class="drawing-menu-trigger" type="button" aria-label="ابزارهای نمودار" aria-expanded="false" aria-controls="drawing-menu-panel" title="ابزارهای نمودار"><span aria-hidden="true">✎</span></button>
           <div id="drawing-menu-panel" class="drawing-menu-panel" hidden aria-label="ابزارهای ترسیم و تحلیل"></div>
         </div>
+
         <button id="fit" title="نمایش همه کندل‌ها">Fit</button>
       </nav>
       <div class="chart-area"><div id="chart" role="img" aria-label="نمودار کندل استیک بازار"></div></div>

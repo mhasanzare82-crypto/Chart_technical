@@ -87,3 +87,22 @@
  .market-control select{width:53px}
  .chart-quick-controls .timeframe-menu-trigger{min-width:56px;padding:0 5px}
 }
+
+
+/* Corrected toolbar: timeframe stays visible; market selectors live in a temporary popup */
+.chart-quick-controls{display:contents}
+.market-settings-menu{position:relative;direction:rtl;z-index:40}
+.market-settings-trigger{width:34px;height:32px;display:grid;place-items:center;border:1px solid #3a4a5e;border-radius:7px;background:#202d3c;color:#69d6b5;font-size:18px;cursor:pointer}
+.market-settings-trigger:hover,.market-settings-trigger[aria-expanded="true"]{background:#304258;border-color:#54708f}
+.market-settings-popover{position:absolute;top:calc(100% + 8px);right:0;width:min(280px,calc(100vw - 24px));padding:10px;background:#17212e;border:1px solid #3a4a5e;border-radius:10px;box-shadow:0 14px 38px #0009;display:flex;flex-direction:column;gap:9px}
+.market-settings-popover[hidden]{display:none}
+.market-settings-fields{display:flex;flex-direction:column;gap:7px}
+.market-settings-fields .compact-market-control{height:38px;justify-content:space-between;padding:0 9px;font-size:12px}
+.market-settings-fields .compact-market-control span{display:inline;color:#91a0b2}
+.market-settings-fields .symbol-control input{width:165px}
+.market-settings-fields .exchange-control select{width:165px}
+.market-settings-fields .market-control select{width:165px}
+.market-settings-fields .compact-market-control input,.market-settings-fields .compact-market-control select{font-size:12px}
+.market-settings-popover .compact-load{width:100%;height:36px}
+.timebar .timeframe-menu{flex:0 0 auto}
+@media(max-width:520px){.market-settings-popover{right:auto;left:0}.market-settings-fields .symbol-control input,.market-settings-fields .exchange-control select,.market-settings-fields .market-control select{width:145px}}
