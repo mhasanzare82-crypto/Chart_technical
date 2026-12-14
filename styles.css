@@ -203,3 +203,23 @@
 .timebar{position:relative;z-index:80;overflow:visible}
 .timeframe-menu,.home-panels-menu{position:relative;z-index:90}
 .timeframe-menu-panel,.home-panels-popover{z-index:1000}
+
+
+/* Timeframe choices are a true vertical list, ordered from shortest to longest. */
+.timeframe-menu-panel{
+  display:flex;
+  flex-direction:column;
+  align-items:stretch;
+  width:84px;
+  max-height:min(65vh,390px);
+  overflow-y:auto;
+  gap:4px;
+}
+.timeframe-menu-panel button{
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  width:100%;
+  min-height:32px;
+  flex:0 0 32px;
+}
