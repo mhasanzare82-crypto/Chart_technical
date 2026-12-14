@@ -159,3 +159,10 @@
     width:min(280px,calc(100vw - 24px));
   }
 }
+
+
+/* Allow toolbar popovers to escape the chart panel instead of being clipped below it. */
+.chart-panel{overflow:visible}
+.market-settings-menu{z-index:300}
+.market-settings-popover{position:absolute;top:calc(100% + 6px);right:0;z-index:310;}
+@media(max-width:520px){.market-settings-popover{right:auto;left:0}}
