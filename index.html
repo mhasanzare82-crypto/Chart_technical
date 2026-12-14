@@ -13,17 +13,19 @@
     <a class="brand" href="./" aria-label="Chart Technical">
       <span class="brand-mark">CT</span><span>Chart <b>Technical</b></span>
     </a>
-    <button id="refresh" class="icon-button" title="به‌روزرسانی" aria-label="به‌روزرسانی">↻</button>
-  </header>
-  <main class="workspace">
-    <section class="chart-panel">
+    <div class="header-market-summary" aria-label="اطلاعات نماد، قیمت و اتصال">
       <div class="chart-heading" aria-label="اطلاعات بازار">
         <div class="header-market-primary">
           <div class="header-instrument-group"><span class="header-caption">نماد و بروکر</span><div class="instrument" id="instrument">BTCUSDT <span>Binance · Futures</span></div></div>
           <div class="price-line"><strong id="last-price">—</strong><span id="last-change">در انتظار داده بازار</span></div>
         </div>
-        <div class="chart-meta"><span id="data-status" class="status">آماده اتصال</span><span id="updated-at">ساعت به‌روزرسانی: —</span><span id="candle-count">۰ کندل</span><span class="chart-library-note">TradingView Lightweight Charts</span></div>
+        <div class="chart-meta"><span id="data-status" class="status">وضعیت اتصال: آماده اتصال</span><span id="updated-at">ساعت به‌روزرسانی: —</span><span id="candle-count">۰ کندل</span><span class="chart-library-note">TradingView Lightweight Charts</span></div>
       </div>
+    </div>
+    <button id="refresh" class="icon-button" title="به‌روزرسانی" aria-label="به‌روزرسانی">↻</button>
+  </header>
+  <main class="workspace">
+    <section class="chart-panel">
 <nav class="timebar" aria-label="تایم‌فریم و ابزارهای نمودار">
         <div id="timeframe-menu" class="timeframe-menu">
           <button id="timeframe-menu-trigger" class="timeframe-menu-trigger" type="button" aria-expanded="false" aria-controls="timeframe-menu-panel" title="انتخاب تایم‌فریم"><span>15m</span><span class="menu-caret">⌄</span></button>
