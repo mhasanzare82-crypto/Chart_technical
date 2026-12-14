@@ -25,7 +25,7 @@ export function mountHomePanels({chartEl}) {
       const target=button.dataset.panelTarget;
       const selected=content.querySelector('[data-panel="'+target+'"]');
       content.querySelectorAll("[data-panel]").forEach(panel=>{panel.hidden=panel!==selected;});
-      content.querySelectorAll("[data-panel-target]").forEach(item=>{
+      menu.querySelectorAll("[data-panel-target]").forEach(item=>{
         item.classList.toggle("active",item===button);
         item.setAttribute("aria-pressed",String(item===button));
       });
