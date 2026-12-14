@@ -77,9 +77,13 @@ export function mountDrawingTools({chart,candles,chartEl,onToast=()=>{}}) {
   }
   function pointFrom(param){if(!param?.point||param.time===undefined)return null;const price=candles.coordinateToPrice(param.point.y);return price==null?null:{time:param.time,price};}
   function pointFromPointer(event){
-    const rect=chartEl.getBoundingClientRect();
-    const x=event.clientX-rect.left,y=event.clientY-rect.top;
-    if(x<0||y<0||x>chartEl.clientWidth||y>chartEl.clientHeight)return null;
+    // Measure from the actual interaction surface, not the outer page/chart wrapper.
+    const rect=interaction.getBoundingClientRect();
+    const x=event.clientX-rect.left;
+    const y=event.clientY-rect.top;
+    const width=interaction.clientWidth;
+    const height=interaction.clientHeight;
+    if(!Number.isFinite(x)||!Number.isFinite(y)||x<0||y<0||x>width||y>height)return null;
     const time=chart.timeScale().coordinateToTime(x);
     const price=candles.coordinateToPrice(y);
     if(time===null||time===undefined||price===null||price===undefined||!Number.isFinite(Number(price)))return null;
@@ -102,29 +106,39 @@ export function mountDrawingTools({chart,candles,chartEl,onToast=()=>{}}) {
   interaction.addEventListener("pointerdown",event=>{
     if(active!=="trend")return;
     event.preventDefault();
+    event.stopPropagation();
     const p=pointFromPointer(event);
     if(!p)return;
     pointerDown={id:event.pointerId,x:event.clientX,y:event.clientY};
     floatingPoint=p;
     try{interaction.setPointerCapture(event.pointerId)}catch{}
     renderPreview();
-  });
+  },{passive:false});
   interaction.addEventListener("pointermove",event=>{
     if(active!=="trend")return;
+    // On touch devices track movement only during an active press; on desktop also
+    // show the floating anchor while the pointer is hovering over the chart.
+    if(event.pointerType!=="mouse"&&!pointerDown)return;
+    if(pointerDown&&pointerDown.id!==event.pointerId)return;
     const p=pointFromPointer(event);
     if(!p)return;
     floatingPoint=p;
     renderPreview();
   });
   interaction.addEventListener("pointerup",event=>{
-    if(active!=="trend")return;
+    if(active!=="trend"||!pointerDown||pointerDown.id!==event.pointerId)return;
     event.preventDefault();
+    event.stopPropagation();
     const p=pointFromPointer(event)||floatingPoint;
     pointerDown=null;
     if(p)commitTrendPoint(p);
-    try{interaction.releasePointerCapture(event.pointerId)}catch{}
+    try{if(interaction.hasPointerCapture(event.pointerId))interaction.releasePointerCapture(event.pointerId)}catch{}
+  },{passive:false});
+  interaction.addEventListener("pointercancel",event=>{
+    if(pointerDown&&pointerDown.id===event.pointerId)pointerDown=null;
+    floatingPoint=null;
+    renderPreview();
   });
-  interaction.addEventListener("pointercancel",()=>{pointerDown=null;floatingPoint=null;renderPreview()});
   interaction.addEventListener("contextmenu",event=>event.preventDefault());
   function finishPolyline(){if(active!=="polyline"||pending.length<2)return;add("polyline",pending);pending=[];notify("خط چندبخشی ثبت شد");}
   function click(param){
