@@ -13,3 +13,24 @@
 .chart-cross-vertical{position:absolute;top:0;bottom:0;width:1px;border-left:1px dashed #67b7ff;z-index:5;pointer-events:none}
 
 .chart-drawing-overlay{position:absolute;inset:0;width:100%;height:100%;z-index:4;pointer-events:none;overflow:visible}
+
+/* Compact launcher for the non-chart home sections */
+.home-panels-menu{position:relative;direction:rtl;z-index:30}
+.home-panels-trigger{width:34px;height:30px;display:grid;place-items:center;padding:0;border:1px solid #3a4a5e;border-radius:7px;background:#202d3c;color:#69d6b5;font-size:20px;cursor:pointer}
+.home-panels-trigger:hover,.home-panels-trigger[aria-expanded="true"]{background:#304258;border-color:#54708f}
+.home-panels-popover{position:absolute;top:calc(100% + 8px);right:0;width:min(270px,calc(100vw - 24px));padding:9px;background:#17212e;border:1px solid #3a4a5e;border-radius:10px;box-shadow:0 14px 38px #0009}
+.home-panels-popover[hidden]{display:none}
+.home-panels-icons{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}
+.home-panel-icon{height:42px;display:grid;place-items:center;border:0;border-radius:7px;background:#202d3c;color:#69cdb2;font-size:22px;cursor:pointer}
+.home-panel-icon:hover,.home-panel-icon.active{background:#344a60;color:#fff}
+.home-panel-content{margin-top:8px;padding:10px;border-radius:7px;background:#1c2938;min-height:48px}
+.home-panel-hint{margin:0;color:var(--muted);font-size:11px;text-align:center}
+.home-panel-card[hidden]{display:none}
+.home-panel-card h2{margin:0 0 10px;font-size:13px}
+.home-panel-card dl{margin:0}
+.home-panel-card dl div{display:flex;justify-content:space-between;gap:12px;padding:7px 0;border-bottom:1px solid #293443}
+.home-panel-card dl div:last-child{border:0}
+.home-panel-card dt,.home-panel-card p{color:var(--muted);font-size:12px}
+.home-panel-card dd{margin:0;font-weight:600;direction:ltr}
+.home-panel-card p{margin:0 0 10px;line-height:1.7}
+@media(max-width:520px){.home-panels-popover{right:auto;left:0;width:min(270px,calc(100vw - 20px))}.timebar{gap:3px}}
