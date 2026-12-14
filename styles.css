@@ -126,3 +126,26 @@ body{height:100vh;height:100dvh;min-height:0;overflow:hidden}
  .chart-panel>.chart-area{min-height:180px}
  .chart-panel>.chart-area>#chart{min-height:180px}
 }
+
+
+/* FINAL: deterministic chart sizing for the actual DOM hierarchy (.workspace > .chart-panel > .chart-area > #chart). */
+html,body{width:100%;height:100%;min-height:0;margin:0}
+body{height:100vh;height:100dvh;display:flex;flex-direction:column;overflow:hidden}
+.topbar{flex:0 0 auto}
+.workspace{display:flex!important;flex:1 1 0!important;width:100%;height:auto!important;min-height:0!important;overflow:hidden!important;padding:4px}
+.chart-panel{display:flex!important;flex:1 1 0!important;flex-direction:column!important;width:100%;height:100%!important;min-width:0;min-height:0!important;overflow:hidden!important}
+.chart-panel>.timebar{display:flex;flex:0 0 42px!important;min-height:42px}
+.chart-panel>.chart-area{display:block!important;position:relative;flex:1 1 0!important;width:100%;height:auto!important;min-width:0;min-height:260px!important;overflow:hidden}
+.chart-panel>.chart-area>#chart{display:block!important;position:absolute!important;inset:0!important;width:100%!important;height:100%!important;min-width:0;min-height:0!important;flex:none!important}
+@media(max-width:900px){
+ html,body{height:100%;overflow:hidden}
+ body{height:100vh;height:100dvh}
+ .topbar{flex:0 0 auto}
+ .workspace{display:flex!important;flex:1 1 0!important;min-height:0!important;height:auto!important;overflow:hidden!important}
+ .chart-panel{flex:1 1 0!important;min-height:0!important}
+ .chart-panel>.chart-area{flex:1 1 0!important;min-height:220px!important}
+}
+@media(max-width:520px){
+ .chart-panel>.timebar{flex-basis:40px!important;min-height:40px}
+ .chart-panel>.chart-area{min-height:180px!important}
+}
