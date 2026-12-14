@@ -26,7 +26,7 @@ function launchBrokerChart(){
   brokerFrame.src="https://www.tradingview.com/widgetembed/?"+params.toString();
   $("chart").style.display="none";
   $("chart").parentElement.querySelector(".drawing-tools").style.display="none";
-  $("drawing-menu").style.display="none";
+  $("chart-controls").style.display="none";
   $("fit").style.display="none";
   $("stat-exchange").textContent=broker;
   $("stat-market").textContent="نمودار بروکر / TradingView";
@@ -43,7 +43,7 @@ function restoreNativeChart(){
   if(brokerFrame){brokerFrame.remove();brokerFrame=null;}
   $("chart").style.display="";
   $("chart").parentElement.querySelector(".drawing-tools").style.display="";
-  $("drawing-menu").style.display="";
+  $("chart-controls").style.display="";
   $("fit").style.display="";
 }
 function toast(message){const el=$("toast");el.textContent=message;el.classList.add("show");clearTimeout(timer);timer=setTimeout(()=>el.classList.remove("show"),4200)}
