@@ -1,7 +1,7 @@
 const TOOLS = [
   ["trend","Trend Line","／","خطوط"],["horizontal","Horizontal Line","―","خطوط"],["cross","Cross Line","＋","خطوط"],
   ["parallel","Parallel Channel","▤","خطوط"],["measure","Measure","↔","اندازه‌گیری"],
-  ["hide","Hide Drawing","◉","مدیریت"],["lock","Lock All Drawings","🔒","مدیریت"],["remove","Remove All Objects","⌫","مدیریت"],
+  ["hide","Hide All Drawings","◉","مدیریت"],["lock","Lock All Drawings","🔒","مدیریت"],["remove","Remove All Objects","⌫","مدیریت"],["hide-one","Hide Selected","◌","مدیریت"],["lock-one","Lock Selected","🔐","مدیریت"],["delete-one","Delete Selected","✕","مدیریت"],
   ["fib","Fib Retracement","⌁","فیبوناچی"],["fibext","Trend-Based Fib Extension","⋰","فیبوناچی"],["fibchannel","Fib Channel","▥","فیبوناچی"],
   ["long","Long Position","↗","معاملاتی"],["short","Short Position","↘","معاملاتی"],["range","Date and Price Range","▱","اندازه‌گیری"],
   ["rectangle","Rectangle","▭","اشکال"],["polyline","Polyline","⌁","اشکال"],["triangle","Triangle","△","اشکال"],["text","Text","T","اشکال"]
@@ -61,7 +61,33 @@ export function mountDrawingTools({chart,candles,chartEl,onToast=()=>{},context=
         case "text": {const q=coord(p[0]);if(q.x!=null&&q.y!=null){el("circle",{cx:q.x,cy:q.y,r:3,fill:"#67b7ff"});nodeText(q.x+7,q.y-7,o.text,"#67b7ff",13);}break;}
       }
     }
+    const selected=objects.find(o=>o.id===selectedId);
+    if(selected&&selected.visible!==false&&!hidden){
+      xy(selected.points).forEach((q,index)=>{
+        if(q.x==null||q.y==null)return;
+        el("circle",{cx:q.x,cy:q.y,r:7,fill:"#17212e",stroke:"#67b7ff","stroke-width":2,"data-anchor":index,"data-object":selected.id,style:"pointer-events:all;cursor:grab"});
+      });
+    }
   }
+  svg.addEventListener("pointerdown",event=>{
+    const handle=event.target.closest?.("[data-anchor]");
+    if(!handle)return;
+    event.preventDefault();event.stopPropagation();
+    const object=objects.find(o=>o.id===handle.getAttribute("data-object"));
+    if(!object||object.locked||locked)return;
+    dragging={id:object.id,index:Number(handle.getAttribute("data-anchor"))};
+    try{handle.setPointerCapture(event.pointerId)}catch{}
+  });
+  svg.addEventListener("pointermove",event=>{
+    if(!dragging)return;
+    const rect=chartEl.getBoundingClientRect(),x=event.clientX-rect.left,y=event.clientY-rect.top;
+    const time=chart.timeScale().coordinateToTime(x),price=candles.coordinateToPrice(y);
+    if(time==null||price==null||!Number.isFinite(Number(price)))return;
+    const object=objects.find(o=>o.id===dragging.id);if(!object)return;
+    object.points[dragging.index]={time,price:Number(price)};render();
+  });
+  svg.addEventListener("pointerup",()=>{if(dragging){dragging=null;persist();}});
+  svg.addEventListener("pointercancel",()=>{if(dragging){dragging=null;persist();}});
   function syncInteraction(){
     const enabled=active==="trend";
     interaction.style.pointerEvents=enabled?"auto":"none";
@@ -144,8 +170,18 @@ export function mountDrawingTools({chart,candles,chartEl,onToast=()=>{},context=
   interaction.addEventListener("contextmenu",event=>event.preventDefault());
   function finishPolyline(){if(active!=="polyline"||pending.length<2)return;add("polyline",pending);pending=[];notify("خط چندبخشی ثبت شد");}
   function click(param){
-    if(active==="cursor")return;
     const p=pointFrom(param);if(!p)return;
+    if(active==="cursor"){
+      let best=null,bestDistance=18;
+      for(const object of [...objects].reverse()){
+        if(object.visible===false)continue;
+        const coords=xy(object.points);
+        coords.forEach((q,index)=>{if(q.x==null||q.y==null)return;const d=Math.hypot(q.x-param.point.x,q.y-param.point.y);if(d<bestDistance){bestDistance=d;best={object,index};}});
+      }
+      selectedId=best?.object.id||null;render();
+      if(best)notify("ترسیم انتخاب شد؛ برای ویرایش، دستگیره‌های آبی را جابه‌جا کن");
+      return;
+    }
     if(active==="hide"||active==="lock"||active==="remove")return;
     if(active==="horizontal"){add("horizontal",[p]);return;}
     if(active==="cross"){add("cross",[p]);return;}
@@ -193,8 +229,16 @@ export function mountDrawingTools({chart,candles,chartEl,onToast=()=>{},context=
       TOOLS.filter(t=>t.group===group).forEach(def=>{const button=document.createElement("button");button.type="button";button.className="draw-menu-item";button.dataset.drawTool=def.id;const icon=document.createElement("span");icon.className="draw-menu-icon";icon.textContent=def.icon;const label=document.createElement("span");label.textContent=def.label;button.append(icon,label);
         button.addEventListener("click",()=>{
           if(def.id==="hide"){hidden=!hidden;render();persist();closeMenu();notify(hidden?"ترسیم‌ها مخفی شدند":"ترسیم‌ها نمایش داده شدند");}
-          else if(def.id==="lock"){locked=!locked;persist();closeMenu();notify(locked?"ترسیم‌های فعلی قفل شدند":"قفل ترسیم‌های فعلی باز شد");}
+          else if(def.id==="lock"){locked=!locked;objects.forEach(o=>o.locked=locked);persist();closeMenu();notify(locked?"ترسیم‌های فعلی قفل شدند":"قفل ترسیم‌های فعلی باز شد");}
           else if(def.id==="remove"){clear();closeMenu();notify("همه اشیا حذف شدند");}
+          else if(def.id==="hide-one"||def.id==="lock-one"||def.id==="delete-one"){
+            const object=objects.find(o=>o.id===selectedId);
+            if(!object){notify("ابتدا یک ترسیم را انتخاب کن");closeMenu();return;}
+            if(def.id==="hide-one")object.visible=object.visible===false;
+            if(def.id==="lock-one")object.locked=!object.locked;
+            if(def.id==="delete-one"){objects=objects.filter(o=>o.id!==selectedId);selectedId=null;}
+            render();persist();closeMenu();notify("تغییر روی ترسیم انتخاب‌شده اعمال شد");
+          }
           else activate(def.id);
         });section.append(button);
       });panel.append(section);
