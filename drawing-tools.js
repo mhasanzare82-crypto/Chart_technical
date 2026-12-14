@@ -11,7 +11,9 @@ const TOOLS = [
 export function mountDrawingTools({chart,candles,chartEl,onToast=()=>{},context={exchange:"",symbol:"",market:"",interval:""}}) {
   const KEY="chart-technical-drawings-v2";
   let scope={...context};
-  const storageKey=()=>KEY+":"+[scope.exchange,scope.market,scope.symbol,scope.interval].map(v=>String(v||"").trim().toUpperCase().replace(/[^A-Z0-9_-]/g,"_")).join(":");
+  const scopeParts=()=>[scope.exchange,scope.market,scope.symbol].map(v=>String(v||"").trim().toUpperCase().replace(/[^A-Z0-9_-]/g,"_"));
+  const storageKey=()=>KEY+":"+scopeParts().join(":");
+  const legacyStorageKeys=()=>[scope.interval,"1m","5m","15m","30m","1h","4h","1d","1w","1M"].filter(Boolean).map(interval=>KEY+":"+[...scopeParts(),String(interval).trim().toUpperCase().replace(/[^A-Z0-9_-]/g,"_")].join(":"));
   const ns="http://www.w3.org/2000/svg";
   let active="cursor", pending=[], objects=[], hidden=false, locked=false, selectedId=null, dragging=null;
   const notify=onToast;
@@ -36,7 +38,23 @@ export function mountDrawingTools({chart,candles,chartEl,onToast=()=>{},context=
   function persist(){try{localStorage.setItem(storageKey(),JSON.stringify({version:3,hidden,locked,objects:objects.map(o=>({id:o.id,type:o.type,points:o.points,text:o.text||"",meta:o.meta||{},visible:o.visible!==false,locked:!!o.locked}))}));}catch(e){notify("ذخیره ترسیم‌ها در مرورگر ممکن نشد");}}
   function closeMenu(){const panel=document.getElementById("drawing-menu-panel"),trigger=document.getElementById("drawing-menu-trigger");if(panel)panel.hidden=true;if(trigger)trigger.setAttribute("aria-expanded","false");}
   function add(type,points,text="",meta={}){const item={id:(crypto.randomUUID?.()||String(Date.now())+String(Math.random()).slice(2)),type,points:points.map(p=>({time:p.time,price:Number(p.price)})),text,meta,visible:true,locked:false};objects.push(item);selectedId=item.id;render();persist();closeMenu();return item;}
-  function loadSaved(){try{const raw=JSON.parse(localStorage.getItem(storageKey())||localStorage.getItem(KEY)||"null");if(!raw||![2,3].includes(raw.version)||!Array.isArray(raw.objects))return;hidden=!!raw.hidden;locked=!!raw.locked;objects=raw.objects.filter(o=>Array.isArray(o.points)&&o.points.length&&o.points.every(validPoint)).map((o,i)=>({id:String(o.id||("legacy-"+i)),type:String(o.type),points:o.points.map(p=>({time:p.time,price:Number(p.price)})),text:String(o.text||""),meta:o.meta&&typeof o.meta==="object"?o.meta:{},visible:o.visible!==false,locked:!!o.locked}));}catch{objects=[];}}
+  function loadSaved(){
+    try{
+      const sources=[localStorage.getItem(storageKey()),...legacyStorageKeys().map(key=>localStorage.getItem(key)),localStorage.getItem(KEY)];
+      const seen=new Set();objects=[];hidden=false;locked=false;
+      for(const source of sources){
+        if(!source)continue;
+        const raw=JSON.parse(source);
+        if(!raw||![2,3].includes(raw.version)||!Array.isArray(raw.objects))continue;
+        hidden=hidden||!!raw.hidden;locked=locked||!!raw.locked;
+        raw.objects.filter(o=>Array.isArray(o.points)&&o.points.length&&o.points.every(validPoint)).forEach((o,i)=>{
+          const id=String(o.id||("legacy-"+i));if(seen.has(id))return;seen.add(id);
+          objects.push({id,type:String(o.type),points:o.points.map(p=>({time:p.time,price:Number(p.price)})),text:String(o.text||""),meta:o.meta&&typeof o.meta==="object"?o.meta:{},visible:o.visible!==false,locked:!!o.locked});
+        });
+      }
+      if(objects.length)persist();
+    }catch{objects=[];}
+  }
   function clear(){objects=[];pending=[];render();persist();}
   function xy(points){return points.map(coord);}
   function nodeText(x,y,text,color="#dce8f5",size=11){const t=el("text",{x,y,fill:color,"font-size":size,"font-family":"system-ui, sans-serif","paint-order":"stroke","stroke":"#111923","stroke-width":3,"stroke-linejoin":"round"});t.textContent=text;return t;}
@@ -129,7 +147,7 @@ export function mountDrawingTools({chart,candles,chartEl,onToast=()=>{},context=
   svg.addEventListener("pointerup",()=>{if(dragging){dragging=null;persist();}});
   svg.addEventListener("pointercancel",()=>{if(dragging){dragging=null;persist();}});
   function syncInteraction(){
-    const enabled=active==="trend";
+    const enabled=active!=="cursor";
     interaction.style.pointerEvents=enabled?"auto":"none";
     interaction.style.cursor=enabled?"crosshair":"default";
     interaction.style.display=enabled?"block":"none";
@@ -157,59 +175,61 @@ export function mountDrawingTools({chart,candles,chartEl,onToast=()=>{},context=
     if(time===null||time===undefined||price===null||price===undefined||!Number.isFinite(Number(price)))return null;
     return {time,price:Number(price)};
   }
-  function commitTrendPoint(point){
-    if(active!=="trend"||!validPoint(point))return;
-    pending.push({time:point.time,price:Number(point.price)});
-    floatingPoint=null;
-    if(pending.length===1){
-      renderPreview();
-      notify("نقطه اول ثبت شد؛ نقطه دوم را با انگشت جابه‌جا و رها کن");
+  function commitDrawingPoint(point){
+    if(active==="cursor"||!validPoint(point))return;
+    const p={time:point.time,price:Number(point.price)};
+    if(active==="horizontal"||active==="cross"){add(active,[p]);activate("cursor");return;}
+    if(active==="text"){
+      const value=window.prompt("متن یادداشت روی نمودار:");
+      if(value?.trim())add("text",[p],value.trim().slice(0,160));
+      activate("cursor");return;
+    }
+    if(active==="long"||active==="short"){
+      const isLong=active==="long";
+      add(active,[p,{time:p.time,price:p.price*(isLong?0.995:1.005)},{time:p.time,price:p.price*(isLong?1.01:0.99)}]);
+      activate("cursor");return;
+    }
+    if(active==="polyline"){
+      pending.push(p);renderPreview();
+      notify("نقطه بعدی را انتخاب کن؛ برای پایان Enter یا دوبار لمس/کلیک کن");
       return;
     }
-    const points=pending.slice(0,2);
-    pending=[];
-    add("trend",points);
-    notify("خط روند ثبت شد");
+    pending.push(p);
+    const needed=["parallel","fibext","fibchannel","triangle"].includes(active)?3:2;
+    if(pending.length<needed){renderPreview();notify("نقطه "+(pending.length+1)+" از "+needed+" را انتخاب کن");return;}
+    const type=active,points=pending.slice(0,needed);pending=[];
+    add(type,points);activate("cursor");
   }
   interaction.addEventListener("pointerdown",event=>{
-    if(active!=="trend")return;
-    event.preventDefault();
-    event.stopPropagation();
-    const p=pointFromPointer(event);
-    if(!p)return;
-    pointerDown={id:event.pointerId,x:event.clientX,y:event.clientY};
+    if(active==="cursor")return;
+    event.preventDefault();event.stopPropagation();
+    const p=pointFromPointer(event);if(!p)return;
+    pointerDown={id:event.pointerId};
     floatingPoint=p;
     try{interaction.setPointerCapture(event.pointerId)}catch{}
     renderPreview();
   },{passive:false});
   interaction.addEventListener("pointermove",event=>{
-    if(active!=="trend")return;
-    // On touch devices track movement only during an active press; on desktop also
-    // show the floating anchor while the pointer is hovering over the chart.
-    if(event.pointerType!=="mouse"&&!pointerDown)return;
-    if(pointerDown&&pointerDown.id!==event.pointerId)return;
-    const p=pointFromPointer(event);
-    if(!p)return;
-    floatingPoint=p;
-    renderPreview();
+    if(active==="cursor"||!pointerDown||pointerDown.id!==event.pointerId)return;
+    const p=pointFromPointer(event);if(!p)return;
+    floatingPoint=p;renderPreview();
   });
   interaction.addEventListener("pointerup",event=>{
-    if(active!=="trend"||!pointerDown||pointerDown.id!==event.pointerId)return;
-    event.preventDefault();
-    event.stopPropagation();
+    if(active==="cursor"||!pointerDown||pointerDown.id!==event.pointerId)return;
+    event.preventDefault();event.stopPropagation();
     const p=pointFromPointer(event)||floatingPoint;
-    pointerDown=null;
-    if(p)commitTrendPoint(p);
+    pointerDown=null;floatingPoint=null;
+    if(p)commitDrawingPoint(p);
     try{if(interaction.hasPointerCapture(event.pointerId))interaction.releasePointerCapture(event.pointerId)}catch{}
   },{passive:false});
   interaction.addEventListener("pointercancel",event=>{
     if(pointerDown&&pointerDown.id===event.pointerId)pointerDown=null;
-    floatingPoint=null;
-    renderPreview();
+    floatingPoint=null;renderPreview();
   });
   interaction.addEventListener("contextmenu",event=>event.preventDefault());
   function finishPolyline(){if(active!=="polyline"||pending.length<2)return;add("polyline",pending);pending=[];notify("خط چندبخشی ثبت شد");}
   function click(param){
+    if(active!=="cursor")return;
     const p=pointFrom(param);if(!p)return;
     if(active==="cursor"){
       let best=null,bestDistance=18;
