@@ -14,3 +14,5 @@
 @media(max-width:520px){.drawing-menu-panel{right:auto;left:0;grid-template-columns:1fr}.timebar{gap:3px;padding:0 7px}.drawing-menu-trigger{padding:0 7px}.timebar button{padding:5px 6px}}
 
 .chart-cross-vertical{position:absolute;top:0;bottom:0;width:1px;border-left:1px dashed #67b7ff;z-index:5;pointer-events:none}
+
+.chart-drawing-overlay{position:absolute;inset:0;width:100%;height:100%;z-index:4;pointer-events:none;overflow:visible}
