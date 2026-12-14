@@ -1,7 +1,7 @@
 name: Deploy Chart Technical
 on:
   push:
-    branches: [main, feature/web-market-charts, feature/chart-tools-measurements, feature/chart-full-height-layout]
+    branches: [main, feature/web-market-charts, feature/chart-tools-measurements, feature/chart-full-height-layout, feature/chart-tools-measurements-build]
   workflow_dispatch:
 permissions:
   contents: read
