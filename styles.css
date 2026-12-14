@@ -166,3 +166,26 @@
 .market-settings-menu{z-index:300}
 .market-settings-popover{position:absolute;top:calc(100% + 6px);right:0;z-index:310;}
 @media(max-width:520px){.market-settings-popover{right:auto;left:0}}
+
+
+/* Reduce the market settings popup width while keeping controls usable. */
+.market-settings-popover{
+  width:min(220px,calc(100vw - 24px));
+  padding:8px;
+}
+.market-settings-fields .compact-market-control{
+  gap:6px;
+  padding:0 7px;
+}
+.market-settings-fields .compact-market-control input,
+.market-settings-fields .compact-market-control select{
+  flex:0 1 125px;
+  width:125px;
+  max-width:125px;
+}
+@media(max-width:520px){
+  .market-settings-popover{width:min(220px,calc(100vw - 24px))}
+  .market-settings-fields .symbol-control input,
+  .market-settings-fields .exchange-control select,
+  .market-settings-fields .market-control select{width:125px;max-width:125px}
+}
