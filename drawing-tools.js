@@ -297,6 +297,7 @@ export function mountDrawingTools({chart,candles,chartEl,onToast=()=>{},context=
             if(def.id==="delete-one"){objects=objects.filter(o=>o.id!==selectedId);selectedId=null;}
             render();persist();notify("تغییر روی ترسیم انتخاب‌شده اعمال شد");
           } else activate(def.id);
+          closeMenu();
         });
         section.append(button);
       });
