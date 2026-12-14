@@ -1,7 +1,7 @@
 name: Validate Chart Technical
 on:
   push:
-    branches: [feature/chart-tools-measurements]
+    branches: [feature/chart-tools-measurements, feature/import-lbank-futures-tools]
   pull_request:
     branches: [main]
   workflow_dispatch:
