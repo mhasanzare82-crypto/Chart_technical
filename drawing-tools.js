@@ -7,10 +7,12 @@ const TOOLS = [
   ["rectangle","Rectangle","▭","اشکال"],["polyline","Polyline","⌁","اشکال"],["triangle","Triangle","△","اشکال"],["text","Text","T","اشکال"]
 ].map(([id,label,icon,group])=>({id,label,icon,group}));
 
-export function mountDrawingTools({chart,candles,chartEl,onToast=()=>{}}) {
+export function mountDrawingTools({chart,candles,chartEl,onToast=()=>{},context={exchange:"",symbol:"",market:"",interval:""}}) {
   const KEY="chart-technical-drawings-v2";
+  let scope={...context};
+  const storageKey=()=>KEY+":"+[scope.exchange,scope.market,scope.symbol,scope.interval].map(v=>String(v||"").trim().toUpperCase().replace(/[^A-Z0-9_-]/g,"_")).join(":");
   const ns="http://www.w3.org/2000/svg";
-  let active="cursor", pending=[], objects=[], hidden=false, locked=false;
+  let active="cursor", pending=[], objects=[], hidden=false, locked=false, selectedId=null, dragging=null;
   const notify=onToast;
   const svg=document.createElementNS(ns,"svg");
   svg.setAttribute("class","chart-drawing-overlay");
@@ -30,10 +32,10 @@ export function mountDrawingTools({chart,candles,chartEl,onToast=()=>{}}) {
   const fmt=n=>Number(n).toLocaleString("en-US",{maximumFractionDigits:6});
   const coord=p=>({x:chart.timeScale().timeToCoordinate(p.time),y:candles.priceToCoordinate(p.price)});
   const validPoint=p=>p&&p.time!==undefined&&p.price!==null&&Number.isFinite(Number(p.price));
-  function persist(){try{localStorage.setItem(KEY,JSON.stringify({version:2,hidden,locked,objects:objects.map(o=>({type:o.type,points:o.points,text:o.text||"",meta:o.meta||{}}))}));}catch(e){notify("ذخیره ترسیم‌ها در مرورگر ممکن نشد");}}
+  function persist(){try{localStorage.setItem(storageKey(),JSON.stringify({version:3,hidden,locked,objects:objects.map(o=>({id:o.id,type:o.type,points:o.points,text:o.text||"",meta:o.meta||{},visible:o.visible!==false,locked:!!o.locked}))}));}catch(e){notify("ذخیره ترسیم‌ها در مرورگر ممکن نشد");}}
   function closeMenu(){const panel=document.getElementById("drawing-menu-panel"),trigger=document.getElementById("drawing-menu-trigger");if(panel)panel.hidden=true;if(trigger)trigger.setAttribute("aria-expanded","false");}
-  function add(type,points,text="",meta={}){const item={type,points:points.map(p=>({time:p.time,price:Number(p.price)})),text,meta};objects.push(item);render();persist();closeMenu();return item;}
-  function loadSaved(){try{const raw=JSON.parse(localStorage.getItem(KEY)||"null");if(!raw||raw.version!==2||!Array.isArray(raw.objects))return;hidden=!!raw.hidden;locked=!!raw.locked;objects=raw.objects.filter(o=>Array.isArray(o.points)&&o.points.length&&o.points.every(validPoint)).map(o=>({type:String(o.type),points:o.points.map(p=>({time:p.time,price:Number(p.price)})),text:String(o.text||""),meta:o.meta&&typeof o.meta==="object"?o.meta:{}}));}catch{objects=[];}}
+  function add(type,points,text="",meta={}){const item={id:(crypto.randomUUID?.()||String(Date.now())+String(Math.random()).slice(2)),type,points:points.map(p=>({time:p.time,price:Number(p.price)})),text,meta,visible:true,locked:false};objects.push(item);selectedId=item.id;render();persist();closeMenu();return item;}
+  function loadSaved(){try{const raw=JSON.parse(localStorage.getItem(storageKey())||"null");if(!raw||![2,3].includes(raw.version)||!Array.isArray(raw.objects))return;hidden=!!raw.hidden;locked=!!raw.locked;objects=raw.objects.filter(o=>Array.isArray(o.points)&&o.points.length&&o.points.every(validPoint)).map((o,i)=>({id:String(o.id||("legacy-"+i)),type:String(o.type),points:o.points.map(p=>({time:p.time,price:Number(p.price)})),text:String(o.text||""),meta:o.meta&&typeof o.meta==="object"?o.meta:{},visible:o.visible!==false,locked:!!o.locked}));}catch{objects=[];}}
   function clear(){objects=[];pending=[];render();persist();}
   function xy(points){return points.map(coord);}
   function nodeText(x,y,text,color="#dce8f5",size=11){const t=el("text",{x,y,fill:color,"font-size":size,"font-family":"system-ui, sans-serif","paint-order":"stroke","stroke":"#111923","stroke-width":3,"stroke-linejoin":"round"});t.textContent=text;return t;}
@@ -44,7 +46,7 @@ export function mountDrawingTools({chart,candles,chartEl,onToast=()=>{}}) {
     svg.replaceChildren();
     const w=chartEl.clientWidth,h=chartEl.clientHeight;svg.setAttribute("viewBox","0 0 "+w+" "+h);
     if(hidden)return;
-    for(const o of objects){const p=o.points;if(!p.length)continue;
+    for(const o of objects){const p=o.points;if(!p.length||o.visible===false)continue;
       switch(o.type){
         case "horizontal": horizontal(p[0],"",o.meta.color||"#e5b454");break;
         case "cross": {const q=coord(p[0]);if(q.x!=null&&q.y!=null){el("line",{x1:q.x,y1:0,x2:q.x,y2:h,stroke:"#67b7ff","stroke-dasharray":"4 4"});horizontal(p[0],"", "#67b7ff");}break;}
@@ -55,7 +57,7 @@ export function mountDrawingTools({chart,candles,chartEl,onToast=()=>{}}) {
         case "fib": {const [a,b]=p,d=b.price-a.price;[0,.236,.382,.5,.618,.786,1].forEach(v=>horizontal({time:a.time,price:a.price+d*v},(v*100).toFixed(1)+"%","#a78bfa"));break;}
         case "fibext": {const [a,b,c]=p,d=b.price-a.price;[0,.618,1,1.618,2,2.618].forEach(v=>horizontal({time:c.time,price:c.price+d*v},"Ext "+v,"#a78bfa"));break;}
         case "fibchannel": {const [a,b,c]=p,d=c.price-a.price;[0,.382,.5,.618,1].forEach(v=>line({time:a.time,price:a.price+d*v},{time:b.time,price:b.price+d*v},"#a78bfa",1,"4 3"));line(a,b);break;}
-        case "long": case "short": {const [entry,stop,target]=p;const isLong=o.type==="long",x0=coord({time:entry.time,price:entry.price}).x,x1=w;if(x0!=null){const yEntry=candles.priceToCoordinate(entry.price),yTarget=candles.priceToCoordinate(target.price),yStop=candles.priceToCoordinate(stop.price),yt=yTarget,ys=yStop;if([yEntry,yTarget,yStop].every(v=>v!=null)){el("rect",{x:x0,y:Math.min(yEntry,yTarget),width:Math.max(1,x1-x0),height:Math.max(1,Math.abs(yTarget-yEntry)),fill:"rgba(35,185,149,.13)",stroke:"#23b995"});el("rect",{x:x0,y:Math.min(yEntry,yStop),width:Math.max(1,x1-x0),height:Math.max(1,Math.abs(yStop-yEntry)),fill:"rgba(225,91,104,.13)",stroke:"#e15b68"});nodeText(x0+6,yt-5,"TP "+fmt(target.price),"#23b995");nodeText(x0+6,ys+14,"SL "+fmt(stop.price),"#e15b68");const risk=Math.abs(entry.price-stop.price),reward=Math.abs(target.price-entry.price);nodeText(x0+6,y2-7,(isLong?"LONG":"SHORT")+" · R/R "+(risk? (reward/risk).toFixed(2):"—")+"R","#67b7ff");}}break;}
+        case "long": case "short": {const [entry,stop,target]=p;const isLong=o.type==="long",x0=coord({time:entry.time,price:entry.price}).x,x1=w;if(x0!=null){const yEntry=candles.priceToCoordinate(entry.price),yTarget=candles.priceToCoordinate(target.price),yStop=candles.priceToCoordinate(stop.price),yt=yTarget,ys=yStop;if([yEntry,yTarget,yStop].every(v=>v!=null)){el("rect",{x:x0,y:Math.min(yEntry,yTarget),width:Math.max(1,x1-x0),height:Math.max(1,Math.abs(yTarget-yEntry)),fill:"rgba(35,185,149,.13)",stroke:"#23b995"});el("rect",{x:x0,y:Math.min(yEntry,yStop),width:Math.max(1,x1-x0),height:Math.max(1,Math.abs(yStop-yEntry)),fill:"rgba(225,91,104,.13)",stroke:"#e15b68"});nodeText(x0+6,yt-5,"TP "+fmt(target.price),"#23b995");nodeText(x0+6,ys+14,"SL "+fmt(stop.price),"#e15b68");const risk=Math.abs(entry.price-stop.price),reward=Math.abs(target.price-entry.price);nodeText(x0+6,yEntry-7,(isLong?"LONG":"SHORT")+" · R/R "+(risk? (reward/risk).toFixed(2):"—")+"R","#67b7ff");}}break;}
         case "text": {const q=coord(p[0]);if(q.x!=null&&q.y!=null){el("circle",{cx:q.x,cy:q.y,r:3,fill:"#67b7ff"});nodeText(q.x+7,q.y-7,o.text,"#67b7ff",13);}break;}
       }
     }
@@ -67,7 +69,7 @@ export function mountDrawingTools({chart,candles,chartEl,onToast=()=>{}}) {
     interaction.style.display=enabled?"block":"none";
   }
   function activate(id){
-    active=id;pending=[];floatingPoint=null;pointerDown=null;
+    active=id;pending=[];floatingPoint=null;pointerDown=null;selectedId=null;
     syncInteraction();
     document.querySelectorAll("[data-draw-tool]").forEach(b=>b.classList.toggle("active",b.dataset.drawTool===id));
     const d=TOOLS.find(t=>t.id===id);
@@ -200,7 +202,10 @@ export function mountDrawingTools({chart,candles,chartEl,onToast=()=>{}}) {
     trigger.addEventListener("click",e=>{e.stopPropagation();panel.hidden=!panel.hidden;trigger.setAttribute("aria-expanded",String(!panel.hidden));});
     document.addEventListener("click",e=>{if(!menu.contains(e.target)){panel.hidden=true;trigger.setAttribute("aria-expanded","false");}});
   }
+  function setContext(next={}) {
+    scope={...next};pending=[];selectedId=null;hidden=false;locked=false;objects=[];loadSaved();render();
+  }
   function restore(){loadSaved();render();}
   restore();
-  return {clear,activate,refresh:render,getObjects:()=>objects.map(o=>({...o})),finishPolyline};
+  return {clear,activate,refresh:render,setContext,getObjects:()=>objects.map(o=>({...o})),finishPolyline};
 }
