@@ -34,21 +34,7 @@
           </div>
         </div>
         <span class="spacer"></span>
-        <div id="market-settings-menu" class="market-settings-menu">
-          <button id="market-settings-trigger" class="market-settings-trigger" type="button" aria-label="تنظیمات نماد، صرافی و بازار" title="تنظیمات بازار" aria-expanded="false" aria-controls="market-settings-popover"><span aria-hidden="true">⚙</span></button>
-          <div id="market-settings-popover" class="market-settings-popover" hidden>
-            <div class="market-settings-fields">
-              <label class="compact-market-control symbol-control" title="نماد"><span>نماد</span><input id="symbol" value="BTCUSDT" spellcheck="false" autocomplete="off" aria-label="نماد"></label>
-              <label class="compact-market-control exchange-control" title="صرافی"><span>صرافی</span><select id="exchange" aria-label="صرافی">
-                <option>Binance</option><option>Bybit</option><option>OKX</option><option>Bitget</option>
-                <option>KuCoin</option><option>Kraken</option><option>Coinbase</option><option>LBank</option>
-                <optgroup label="بروکرها"><option value="IG">IG</option><option value="FXCM">FXCM</option><option value="OANDA">OANDA</option><option value="FOREXCOM">FOREX.com</option></optgroup>
-              </select></label>
-              <label class="compact-market-control market-control" title="نوع بازار"><span>بازار</span><select id="market" aria-label="نوع بازار"><option value="futures">فیوچرز</option><option value="spot">اسپات</option></select></label>
-            </div>
-            <button id="load" class="primary compact-load">نمایش نمودار</button>
-          </div>
-        </div>
+
         <input id="interval" class="visually-hidden" type="hidden" value="15m">
                 <div id="home-panels-menu" class="home-panels-menu">
           <button id="home-panels-trigger" class="home-panels-trigger" type="button" aria-label="بخش‌های برنامه" aria-expanded="false" aria-controls="home-panels-popover" title="بخش‌های برنامه"><span aria-hidden="true">▦</span></button>
@@ -57,6 +43,7 @@
               <button class="home-panel-icon" type="button" data-panel-target="market-info" title="اطلاعات بازار" aria-label="اطلاعات بازار"><span>◈</span></button>
               <button class="home-panel-icon" type="button" data-panel-target="connection-info" title="اتصال داده" aria-label="اتصال داده"><span>⌁</span></button>
               <button class="home-panel-icon" type="button" data-panel-target="version-info" title="درباره برنامه" aria-label="درباره برنامه"><span>ⓘ</span></button>
+              <button class="home-panel-icon" type="button" data-panel-target="market-settings" title="تنظیمات بازار" aria-label="تنظیمات بازار"><span>⚙</span></button>
             </div>
             <div class="home-panel-content" id="home-panel-content" aria-live="polite">
               <p class="home-panel-hint">برای نمایش هر بخش، آیکون آن را انتخاب کن.</p>
@@ -68,6 +55,18 @@
               </dl></section>
               <section class="home-panel-card" data-panel="connection-info" hidden><h2>اتصال داده</h2><p id="connection-message">برای دریافت اطلاعات، نماد و صرافی را انتخاب و روی «نمایش نمودار» بزن.</p><button id="retry" class="secondary">تلاش مجدد</button></section>
               <section class="home-panel-card" data-panel="version-info" hidden><h2>نسخه توسعه وب</h2><p>این محیط مستقل برای توسعه نمودار بازار و ابزارهای تحلیل تکنیکال ساخته شده است.</p></section>
+              <section class="home-panel-card market-settings-card" data-panel="market-settings" hidden><h2>تنظیمات بازار</h2>
+                <div class="market-settings-fields">
+                  <label class="compact-market-control symbol-control" title="نماد"><span>نماد</span><input id="symbol" value="BTCUSDT" spellcheck="false" autocomplete="off" aria-label="نماد"></label>
+                  <label class="compact-market-control exchange-control" title="صرافی"><span>صرافی</span><select id="exchange" aria-label="صرافی">
+                    <option>Binance</option><option>Bybit</option><option>OKX</option><option>Bitget</option>
+                    <option>KuCoin</option><option>Kraken</option><option>Coinbase</option><option>LBank</option>
+                    <optgroup label="بروکرها"><option value="IG">IG</option><option value="FXCM">FXCM</option><option value="OANDA">OANDA</option><option value="FOREXCOM">FOREX.com</option></optgroup>
+                  </select></label>
+                  <label class="compact-market-control market-control" title="نوع بازار"><span>بازار</span><select id="market" aria-label="نوع بازار"><option value="futures">فیوچرز</option><option value="spot">اسپات</option></select></label>
+                </div>
+                <button id="load" class="primary compact-load">نمایش نمودار</button>
+              </section>
             </div>
           </div>
         </div>
