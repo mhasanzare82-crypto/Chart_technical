@@ -186,9 +186,15 @@ export function mountDrawingTools({chart,candles,chartEl,onToast=()=>{},context=
     if(active==="horizontal"){add("horizontal",[p]);return;}
     if(active==="cross"){add("cross",[p]);return;}
     if(active==="text"){const t=window.prompt("متن یادداشت روی نمودار:");if(t?.trim())add("text",[p],t.trim().slice(0,160));return;}
+    if(active==="long"||active==="short"){
+      const isLong=active==="long";
+      add(active,[p,{time:p.time,price:p.price*(isLong?0.995:1.005)},{time:p.time,price:p.price*(isLong?1.01:0.99)}]);
+      notify(isLong?"موقعیت خرید با حد ضرر و هدف اولیه ایجاد شد":"موقعیت فروش با حد ضرر و هدف اولیه ایجاد شد");
+      return;
+    }
     if(active==="polyline"){pending.push(p);renderPreview();notify("نقطه بعدی را انتخاب کن؛ برای پایان Enter یا دوبار کلیک کن");return;}
     pending.push(p);
-    const needed=["parallel","fibext","fibchannel","long","short","triangle"].includes(active)?3:2;
+    const needed=["parallel","fibext","fibchannel","triangle"].includes(active)?3:2;
     if(pending.length<needed){notify("نقطه "+(pending.length+1)+" از "+needed+" را انتخاب کن");return;}
     const pts=pending.slice(0,needed);pending=[];
     if(active==="trend")add("trend",pts);
