@@ -1,4 +1,5 @@
 name: Deploy Chart Technical
+# Trigger deployment after GitHub Pages branch policy was updated.
 on:
   push:
     branches: [main, feature/web-market-charts, feature/chart-tools-measurements]
