@@ -25,15 +25,17 @@ export function mountDrawingTools({chart,candles,chartEl,onToast=()=>{}}){
   const notify=onToast;
   const makeLine=(points,color="#e5b454",width=2,style=LightweightCharts.LineStyle.Solid)=>{
     const s=chart.addLineSeries({color,lineWidth:width,lineStyle:style,priceLineVisible:false,lastValueVisible:false,crosshairMarkerVisible:false});
-    s.setData(points.filter(p=>p&&p.time!=null&&Number.isFinite(p.price)).map(p=>({time:p.time,value:p.price})).sort((a,b)=>a.time-b.time));
+    const unique=[...new Map(points.filter(p=>p&&p.time!=null&&Number.isFinite(p.price)).map(p=>[String(p.time),{time:p.time,value:p.price}])).values()].sort((a,b)=>a.time-b.time);
+    if(unique.length<2){chart.removeSeries(s);return null}
+    s.setData(unique);
     const item={kind:"series",series:s,visible:true,locked:false};objects.push(item);return item;
   };
   const priceLine=(price,title,color="#e5b454",style=LightweightCharts.LineStyle.Dashed)=>{
     const line=candles.createPriceLine({price,title,color,lineWidth:1,lineStyle:style,axisLabelVisible:true});
     const item={kind:"price",line,visible:true,locked:false};objects.push(item);return item;
   };
-  function setVisible(item,visible){item.visible=visible;if(item.kind==="series")item.series.applyOptions({visible});else item.line.applyOptions({axisLabelVisible:visible,lineVisible:visible});}
-  function clear(){objects.forEach(o=>{try{if(o.kind==="series")chart.removeSeries(o.series);else candles.removePriceLine(o.line)}catch{}});objects=[];pending=[];persist();}
+  function setVisible(item,visible){item.visible=visible;if(item.kind==="series")item.series.applyOptions({visible});else if(item.kind==="price")item.line.applyOptions({axisLabelVisible:visible,lineVisible:visible});else if(item.kind==="dom")item.element.style.display=visible?"block":"none";}
+  function clear(){objects.forEach(o=>{try{if(o.kind==="series")chart.removeSeries(o.series);else if(o.kind==="price")candles.removePriceLine(o.line);else if(o.kind==="dom")o.element.remove()}catch{}});objects=[];pending=[];persist();}
   function persist(){
     // Persist the user's chart-tool selection and basic object metadata without serializing chart internals.
     try{localStorage.setItem(storageKey,JSON.stringify({version:1,objects:objects.length,hidden,locked}))}catch{}
@@ -59,7 +61,7 @@ export function mountDrawingTools({chart,candles,chartEl,onToast=()=>{}}){
     const p=pointFrom(param);if(!p)return;
     if(active==="horizontal"){priceLine(p.price,"");return}
     if(active==="text"){const label=window.prompt("متن یادداشت روی نمودار:");if(label){const item=priceLine(p.price,label.slice(0,40),"#67b7ff");item.note={time:p.time,text:label};}return}
-    if(active==="cross"){priceLine(p.price,"Cross","#67b7ff");const ts=chart.addLineSeries({color:"#67b7ff",lineWidth:1,lineStyle:LightweightCharts.LineStyle.Dotted,priceLineVisible:false,lastValueVisible:false});ts.setData([{time:p.time,value:candles.coordinateToPrice(0)??p.price},{time:p.time,value:candles.coordinateToPrice(chartEl.clientHeight)??p.price}].sort((x,y)=>x.time-y.time));objects.push({kind:"series",series:ts,visible:true,locked:false});return}
+    if(active==="cross"){priceLine(p.price,"Cross","#67b7ff");const x=chart.timeScale().timeToCoordinate(p.time);if(x!=null){const line=document.createElement("div");line.className="chart-cross-vertical";line.style.left=x+"px";chartEl.append(line);objects.push({kind:"dom",element:line,time:p.time,visible:true,locked:false});}return}
     pending.push(p);
     const needed=active==="parallel"||active==="fibext"||active==="fibchannel"?3:active==="polyline"?2:active==="long"||active==="short"?3:2;
     if(active==="polyline"){if(pending.length>=2){connect(pending.slice(-2),"#67b7ff");pending=[p];}return}
@@ -79,6 +81,7 @@ export function mountDrawingTools({chart,candles,chartEl,onToast=()=>{}}){
     persist();
   }
   chart.subscribeClick(handleClick);
+  chart.timeScale().subscribeVisibleTimeRangeChange(()=>objects.filter(o=>o.kind==="dom").forEach(o=>{const x=chart.timeScale().timeToCoordinate(o.time);if(x!=null)o.element.style.left=x+"px";else o.element.style.display="none"}));
   const menu=document.getElementById("drawing-menu");
   const trigger=document.getElementById("drawing-menu-trigger");
   const panel=document.getElementById("drawing-menu-panel");
