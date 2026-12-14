@@ -18,3 +18,14 @@
 - `adapters.js`: آداپتر مستقل دریافت کندل هر صرافی
 
 موتور نمودار: Lightweight Charts 4.2.3.
+
+## ابزارهای تحلیل نمودار
+منوی یکپارچه ابزارها در نوار تایم‌فریم قرار دارد و شامل این گروه‌هاست:
+- خطوط: Trend Line، Horizontal Line، Cross Line و Parallel Channel
+- اندازه‌گیری: Measure و Date and Price Range
+- مدیریت ترسیم‌ها: Hide Drawing، Lock All Drawings و Remove All Objects
+- فیبوناچی: Fib Retracement، Trend-Based Fib Extension و Fib Channel
+- معاملاتی: Long Position و Short Position با نمایش Entry، Stop، Target و نسبت ریسک به بازده
+- اشکال و یادداشت: Rectangle، Polyline، Triangle و Text
+
+منطق ابزارها در فایل مستقل `drawing-tools.js` نگهداری می‌شود تا توسعه ابزارهای نمودار از منطق دریافت داده صرافی‌ها جدا بماند. پیاده‌سازی از رفتارهای رایج ابزارهای نموداری الهام گرفته و کد یا دارایی اختصاصی TradingView را کپی نمی‌کند.
