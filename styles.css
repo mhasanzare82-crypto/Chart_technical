@@ -12,3 +12,5 @@
 .draw-menu-item:hover,.draw-menu-item.active{background:#2b3d51;color:#fff}
 .draw-menu-icon{width:21px;flex:0 0 21px;text-align:center;color:#69cdb2;font-size:15px;direction:ltr}
 @media(max-width:520px){.drawing-menu-panel{right:auto;left:0;grid-template-columns:1fr}.timebar{gap:3px;padding:0 7px}.drawing-menu-trigger{padding:0 7px}.timebar button{padding:5px 6px}}
+
+.chart-cross-vertical{position:absolute;top:0;bottom:0;width:1px;border-left:1px dashed #67b7ff;z-index:5;pointer-events:none}
