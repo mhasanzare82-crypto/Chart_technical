@@ -76,7 +76,7 @@ export function mountDrawingTools({chart,candles,chartEl,onToast=()=>{},context=
     const object=objects.find(o=>o.id===handle.getAttribute("data-object"));
     if(!object||object.locked||locked)return;
     dragging={id:object.id,index:Number(handle.getAttribute("data-anchor"))};
-    try{handle.setPointerCapture(event.pointerId)}catch{}
+    try{svg.setPointerCapture(event.pointerId)}catch{}
   });
   svg.addEventListener("pointermove",event=>{
     if(!dragging)return;
