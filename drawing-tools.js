@@ -94,8 +94,9 @@ export function mountDrawingTools({chart,candles,chartEl,onToast=()=>{},context=
       modal.querySelector("[data-cancel]").addEventListener("click",()=>modal.style.display="none");
       modal.addEventListener("click",event=>{if(event.target===modal)modal.style.display="none";});
       modal.querySelector("form").addEventListener("submit",event=>{
-        event.preventDefault();const target=objects.find(o=>o.id===modal.dataset.object);if(!target)return;
-        const form=new FormData(event.currentTarget),meta={...(target.meta||{})};
+        event.preventDefault();const target=objects.find(o=>o.id===modal.dataset.object);
+        const type=modal.dataset.tool;if(!type)return;
+        const form=new FormData(event.currentTarget),meta={...(target?.meta||settingsFor(type))};
         meta.color=String(form.get("color")||"#e5b454");meta.width=Math.max(1,Math.min(8,Number(form.get("width"))||2));
         meta.fill=String(form.get("fill")||"#67b7ff");meta.opacity=Math.max(0,Math.min(100,Number(form.get("opacity"))||0));
         if(type==="text"&&target)target.text=String(form.get("text")||"").slice(0,160);
@@ -111,9 +112,9 @@ export function mountDrawingTools({chart,candles,chartEl,onToast=()=>{},context=
     form.elements.color.value=meta.color||"#e5b454";form.elements.width.value=meta.width||2;
     form.elements.fill.value=meta.fill||"#67b7ff";form.elements.opacity.value=meta.opacity??15;
     form.elements.text.value=object?.text||"";
-    form.elements.fill.closest("label").hidden=!["rectangle","range","triangle","parallel","long","short"].includes(object.type);
-    form.elements.opacity.closest("label").hidden=!["rectangle","range","triangle","parallel","long","short"].includes(object.type);
-    form.elements.text.closest("label").hidden=object.type!=="text";
+    form.elements.fill.closest("label").hidden=!["rectangle","range","triangle","parallel","long","short"].includes(type);
+    form.elements.opacity.closest("label").hidden=!["rectangle","range","triangle","parallel","long","short"].includes(type);
+    form.elements.text.closest("label").hidden=type!=="text";
     modal.style.display="flex";
   }
 
