@@ -67,3 +67,5 @@ body{min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;overf
   .chart-area{min-height:300px}
   .side-panel{grid-template-columns:1fr}
 }
+
+/* Keep the chart canvas stretched to the full available panel height. */
