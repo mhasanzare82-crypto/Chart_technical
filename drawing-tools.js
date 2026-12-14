@@ -18,6 +18,14 @@ export function mountDrawingTools({chart,candles,chartEl,onToast=()=>{}}) {
   svg.setAttribute("preserveAspectRatio","none");
   chartEl.append(svg);
 
+  // Transparent interaction surface is enabled only while the trend-line tool is active.
+  const interaction=document.createElement("div");
+  interaction.className="chart-drawing-interaction";
+  interaction.setAttribute("aria-label","ناحیه تعاملی ترسیم خط روند");
+  interaction.style.cssText="position:absolute;inset:0;z-index:6;pointer-events:none;touch-action:none;background:transparent;";
+  chartEl.append(interaction);
+  let floatingPoint=null, pointerDown=null;
+
   const el=(name,attrs={},parent=svg)=>{const n=document.createElementNS(ns,name);for(const [k,v] of Object.entries(attrs))n.setAttribute(k,String(v));parent.append(n);return n;};
   const fmt=n=>Number(n).toLocaleString("en-US",{maximumFractionDigits:6});
   const coord=p=>({x:chart.timeScale().timeToCoordinate(p.time),y:candles.priceToCoordinate(p.price)});
@@ -52,8 +60,72 @@ export function mountDrawingTools({chart,candles,chartEl,onToast=()=>{}}) {
       }
     }
   }
-  function activate(id){active=id;pending=[];document.querySelectorAll("[data-draw-tool]").forEach(b=>b.classList.toggle("active",b.dataset.drawTool===id));const d=TOOLS.find(t=>t.id===id);notify(d?d.label+" فعال شد": "نشانگر فعال شد؛ ابزار انتخابی را روی نمودار اجرا کن");}
+  function syncInteraction(){
+    const enabled=active==="trend";
+    interaction.style.pointerEvents=enabled?"auto":"none";
+    interaction.style.cursor=enabled?"crosshair":"default";
+    interaction.style.display=enabled?"block":"none";
+  }
+  function activate(id){
+    active=id;pending=[];floatingPoint=null;pointerDown=null;
+    syncInteraction();
+    document.querySelectorAll("[data-draw-tool]").forEach(b=>b.classList.toggle("active",b.dataset.drawTool===id));
+    const d=TOOLS.find(t=>t.id===id);
+    closeMenu();
+    renderPreview();
+    notify(d?d.label+" فعال شد؛ نقطه را با انگشت جابه‌جا و برای ثبت رها کن": "نشانگر فعال شد");
+  }
   function pointFrom(param){if(!param?.point||param.time===undefined)return null;const price=candles.coordinateToPrice(param.point.y);return price==null?null:{time:param.time,price};}
+  function pointFromPointer(event){
+    const rect=chartEl.getBoundingClientRect();
+    const x=event.clientX-rect.left,y=event.clientY-rect.top;
+    if(x<0||y<0||x>chartEl.clientWidth||y>chartEl.clientHeight)return null;
+    const time=chart.timeScale().coordinateToTime(x);
+    const price=candles.coordinateToPrice(y);
+    if(time===null||time===undefined||price===null||price===undefined||!Number.isFinite(Number(price)))return null;
+    return {time,price:Number(price)};
+  }
+  function commitTrendPoint(point){
+    if(active!=="trend"||!validPoint(point))return;
+    pending.push({time:point.time,price:Number(point.price)});
+    floatingPoint=null;
+    if(pending.length===1){
+      renderPreview();
+      notify("نقطه اول ثبت شد؛ نقطه دوم را با انگشت جابه‌جا و رها کن");
+      return;
+    }
+    const points=pending.slice(0,2);
+    pending=[];
+    add("trend",points);
+    notify("خط روند ثبت شد");
+  }
+  interaction.addEventListener("pointerdown",event=>{
+    if(active!=="trend")return;
+    event.preventDefault();
+    const p=pointFromPointer(event);
+    if(!p)return;
+    pointerDown={id:event.pointerId,x:event.clientX,y:event.clientY};
+    floatingPoint=p;
+    try{interaction.setPointerCapture(event.pointerId)}catch{}
+    renderPreview();
+  });
+  interaction.addEventListener("pointermove",event=>{
+    if(active!=="trend")return;
+    const p=pointFromPointer(event);
+    if(!p)return;
+    floatingPoint=p;
+    renderPreview();
+  });
+  interaction.addEventListener("pointerup",event=>{
+    if(active!=="trend")return;
+    event.preventDefault();
+    const p=pointFromPointer(event)||floatingPoint;
+    pointerDown=null;
+    if(p)commitTrendPoint(p);
+    try{interaction.releasePointerCapture(event.pointerId)}catch{}
+  });
+  interaction.addEventListener("pointercancel",()=>{pointerDown=null;floatingPoint=null;renderPreview()});
+  interaction.addEventListener("contextmenu",event=>event.preventDefault());
   function finishPolyline(){if(active!=="polyline"||pending.length<2)return;add("polyline",pending);pending=[];notify("خط چندبخشی ثبت شد");}
   function click(param){
     if(active==="cursor")return;
@@ -72,7 +144,25 @@ export function mountDrawingTools({chart,candles,chartEl,onToast=()=>{}}) {
     else if(["fib","fibext","fibchannel","parallel","long","short","rectangle","triangle"].includes(active))add(active,pts);
     else notify("این ابزار هنوز نقطه معتبر دریافت نکرده است");
   }
-  function renderPreview(){render();if(pending.length>1){const c=xy(pending);if(c.every(q=>q.x!=null&&q.y!=null))el("polyline",{points:c.map(q=>q.x+","+q.y).join(" "),fill:"none",stroke:"#67b7ff","stroke-width":2,"stroke-dasharray":"5 4"});}}
+  function renderPreview(){
+    render();
+    if(active==="trend"){
+      const previewPoints=pending.length?[...pending,...(floatingPoint?[floatingPoint]:[])]: (floatingPoint?[floatingPoint]:[]);
+      const c=xy(previewPoints);
+      if(c.length>1&&c.every(q=>q.x!=null&&q.y!=null))
+        el("polyline",{points:c.map(q=>q.x+","+q.y).join(" "),fill:"none",stroke:"#67b7ff","stroke-width":2.2,"stroke-dasharray":"5 4"});
+      if(floatingPoint){
+        const q=coord(floatingPoint);
+        if(q.x!=null&&q.y!=null){
+          el("circle",{cx:q.x,cy:q.y,r:6,fill:"#67b7ff",stroke:"#fff","stroke-width":1.5});
+          el("circle",{cx:q.x,cy:q.y,r:11,fill:"none",stroke:"#67b7ff","stroke-width":1,"stroke-opacity":".65"});
+        }
+      }
+      pending.forEach(p=>{const q=coord(p);if(q.x!=null&&q.y!=null)el("circle",{cx:q.x,cy:q.y,r:4.5,fill:"#e5b454",stroke:"#fff","stroke-width":1.2});});
+      return;
+    }
+    if(pending.length>1){const c=xy(pending);if(c.every(q=>q.x!=null&&q.y!=null))el("polyline",{points:c.map(q=>q.x+","+q.y).join(" "),fill:"none",stroke:"#67b7ff","stroke-width":2,"stroke-dasharray":"5 4"});}
+  }
   document.querySelectorAll(".tool").forEach(button=>button.addEventListener("click",()=>{const id=button.dataset.tool;if(id==="clear"){clear();notify("همه ترسیم‌ها حذف شدند");return;}activate(id||"cursor");document.querySelectorAll(".tool").forEach(x=>x.classList.toggle("active",x===button));}));
   chart.subscribeClick(click);
   chart.timeScale().subscribeVisibleTimeRangeChange(render);
