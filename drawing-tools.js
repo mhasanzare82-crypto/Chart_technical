@@ -1,0 +1,111 @@
+const TOOLS = [
+  ["trend","Trend Line","／","خطوط"],["horizontal","Horizontal Line","―","خطوط"],["cross","Cross Line","＋","خطوط"],
+  ["parallel","Parallel Channel","▤","خطوط"],["measure","Measure","↔","اندازه‌گیری"],
+  ["hide","Hide Drawing","◉","مدیریت"],["lock","Lock All Drawings","🔒","مدیریت"],["remove","Remove All Objects","⌫","مدیریت"],
+  ["fib","Fib Retracement","⌁","فیبوناچی"],["fibext","Trend-Based Fib Extension","⋰","فیبوناچی"],["fibchannel","Fib Channel","▥","فیبوناچی"],
+  ["long","Long Position","↗","معاملاتی"],["short","Short Position","↘","معاملاتی"],["range","Date and Price Range","▱","اندازه‌گیری"],
+  ["rectangle","Rectangle","▭","اشکال"],["polyline","Polyline","⌁","اشکال"],["triangle","Triangle","△","اشکال"],["text","Text","T","اشکال"]
+].map(([id,label,icon,group])=>({id,label,icon,group}));
+
+export function mountDrawingTools({chart,candles,chartEl,onToast=()=>{}}) {
+  const KEY="chart-technical-drawings-v2";
+  const ns="http://www.w3.org/2000/svg";
+  let active="cursor", pending=[], objects=[], hidden=false, locked=false;
+  const notify=onToast;
+  const svg=document.createElementNS(ns,"svg");
+  svg.setAttribute("class","chart-drawing-overlay");
+  svg.setAttribute("aria-label","ترسیم‌های نمودار");
+  svg.setAttribute("preserveAspectRatio","none");
+  chartEl.append(svg);
+
+  const el=(name,attrs={},parent=svg)=>{const n=document.createElementNS(ns,name);for(const [k,v] of Object.entries(attrs))n.setAttribute(k,String(v));parent.append(n);return n;};
+  const fmt=n=>Number(n).toLocaleString("en-US",{maximumFractionDigits:6});
+  const coord=p=>({x:chart.timeScale().timeToCoordinate(p.time),y:candles.priceToCoordinate(p.price)});
+  const validPoint=p=>p&&p.time!==undefined&&p.price!==null&&Number.isFinite(Number(p.price));
+  function persist(){try{localStorage.setItem(KEY,JSON.stringify({version:2,hidden,locked,objects:objects.map(o=>({type:o.type,points:o.points,text:o.text||"",meta:o.meta||{}}))}));}catch(e){notify("ذخیره ترسیم‌ها در مرورگر ممکن نشد");}}
+  function closeMenu(){const panel=document.getElementById("drawing-menu-panel"),trigger=document.getElementById("drawing-menu-trigger");if(panel)panel.hidden=true;if(trigger)trigger.setAttribute("aria-expanded","false");}
+  function add(type,points,text="",meta={}){const item={type,points:points.map(p=>({time:p.time,price:Number(p.price)})),text,meta};objects.push(item);render();persist();closeMenu();return item;}
+  function loadSaved(){try{const raw=JSON.parse(localStorage.getItem(KEY)||"null");if(!raw||raw.version!==2||!Array.isArray(raw.objects))return;hidden=!!raw.hidden;locked=!!raw.locked;objects=raw.objects.filter(o=>Array.isArray(o.points)&&o.points.length&&o.points.every(validPoint)).map(o=>({type:String(o.type),points:o.points.map(p=>({time:p.time,price:Number(p.price)})),text:String(o.text||""),meta:o.meta&&typeof o.meta==="object"?o.meta:{}}));}catch{objects=[];}}
+  function clear(){objects=[];pending=[];render();persist();}
+  function xy(points){return points.map(coord);}
+  function nodeText(x,y,text,color="#dce8f5",size=11){const t=el("text",{x,y,fill:color,"font-size":size,"font-family":"system-ui, sans-serif","paint-order":"stroke","stroke":"#111923","stroke-width":3,"stroke-linejoin":"round"});t.textContent=text;return t;}
+  function line(a,b,color="#e5b454",width=2,dash=""){const A=coord(a),B=coord(b);if([A.x,A.y,B.x,B.y].some(v=>v==null))return;el("line",{x1:A.x,y1:A.y,x2:B.x,y2:B.y,stroke:color,"stroke-width":width,"stroke-dasharray":dash});}
+  function horizontal(p,label,color="#e5b454",x1=0,x2=chartEl.clientWidth){const q=coord(p);if(q.y==null)return;el("line",{x1,y1:q.y,x2,y2:q.y,stroke:color,"stroke-width":1.4,"stroke-dasharray":"5 4"});nodeText(x2-8,q.y-5,label||fmt(p.price),color);}
+  function polygon(points,fill="rgba(103,183,255,.10)",stroke="#67b7ff"){const c=xy(points);if(c.some(p=>p.x==null||p.y==null))return;el("polygon",{points:c.map(p=>p.x+","+p.y).join(" "),fill,stroke,"stroke-width":1.8,"vector-effect":"non-scaling-stroke"});}
+  function render(){
+    svg.replaceChildren();
+    const w=chartEl.clientWidth,h=chartEl.clientHeight;svg.setAttribute("viewBox","0 0 "+w+" "+h);
+    if(hidden)return;
+    for(const o of objects){const p=o.points;if(!p.length)continue;
+      switch(o.type){
+        case "horizontal": horizontal(p[0],"",o.meta.color||"#e5b454");break;
+        case "cross": {const q=coord(p[0]);if(q.x!=null&&q.y!=null){el("line",{x1:q.x,y1:0,x2:q.x,y2:h,stroke:"#67b7ff","stroke-dasharray":"4 4"});horizontal(p[0],"", "#67b7ff");}break;}
+        case "trend": case "polyline": case "measure": {const c=xy(p);if(c.every(q=>q.x!=null&&q.y!=null)){el("polyline",{points:c.map(q=>q.x+","+q.y).join(" "),fill:"none",stroke:o.type==="measure"?"#67b7ff":"#e5b454","stroke-width":2});if(o.type==="measure"){const a=p[0],b=p[p.length-1],q=c[c.length-1],d=b.price-a.price,pct=a.price?d/a.price*100:0,mins=Math.abs(Number(b.time)-Number(a.time))/60;nodeText(q.x+8,q.y-10,fmt(d)+" ("+pct.toFixed(2)+"%) · "+Math.round(mins)+"m","#67b7ff");}}break;}
+        case "rectangle": case "range": {const [a,b]=p,c=xy([a,{time:b.time,price:a.price},b,{time:a.time,price:b.price}]);if(c.every(q=>q.x!=null&&q.y!=null)){polygon([a,{time:b.time,price:a.price},b,{time:a.time,price:b.price}]);if(o.type==="range"){const delta=b.price-a.price,pct=a.price?delta/a.price*100:0,mins=Math.abs(Number(b.time)-Number(a.time))/60;nodeText(Math.min(c[0].x,c[2].x)+6,Math.min(c[0].y,c[2].y)+15,fmt(delta)+" ("+pct.toFixed(2)+"%) · "+Math.round(mins)+"m","#67b7ff");}}break;}
+        case "triangle": polygon(p);break;
+        case "parallel": {const [a,b,c]=p,off=c.price-a.price;polygon([a,b,{time:b.time,price:b.price+off},{time:a.time,price:a.price+off}],"rgba(103,183,255,.07)");line(a,b);break;}
+        case "fib": {const [a,b]=p,d=b.price-a.price;[0,.236,.382,.5,.618,.786,1].forEach(v=>horizontal({time:a.time,price:a.price+d*v},(v*100).toFixed(1)+"%","#a78bfa"));break;}
+        case "fibext": {const [a,b,c]=p,d=b.price-a.price;[0,.618,1,1.618,2,2.618].forEach(v=>horizontal({time:c.time,price:c.price+d*v},"Ext "+v,"#a78bfa"));break;}
+        case "fibchannel": {const [a,b,c]=p,d=c.price-a.price;[0,.382,.5,.618,1].forEach(v=>line({time:a.time,price:a.price+d*v},{time:b.time,price:b.price+d*v},"#a78bfa",1,"4 3"));line(a,b);break;}
+        case "long": case "short": {const [entry,stop,target]=p;const isLong=o.type==="long",x0=coord({time:entry.time,price:entry.price}).x,x1=w;if(x0!=null){const yEntry=candles.priceToCoordinate(entry.price),yTarget=candles.priceToCoordinate(target.price),yStop=candles.priceToCoordinate(stop.price),yt=yTarget,ys=yStop;if([yEntry,yTarget,yStop].every(v=>v!=null)){el("rect",{x:x0,y:Math.min(yEntry,yTarget),width:Math.max(1,x1-x0),height:Math.max(1,Math.abs(yTarget-yEntry)),fill:"rgba(35,185,149,.13)",stroke:"#23b995"});el("rect",{x:x0,y:Math.min(yEntry,yStop),width:Math.max(1,x1-x0),height:Math.max(1,Math.abs(yStop-yEntry)),fill:"rgba(225,91,104,.13)",stroke:"#e15b68"});nodeText(x0+6,yt-5,"TP "+fmt(target.price),"#23b995");nodeText(x0+6,ys+14,"SL "+fmt(stop.price),"#e15b68");const risk=Math.abs(entry.price-stop.price),reward=Math.abs(target.price-entry.price);nodeText(x0+6,yEntry-7,(isLong?"LONG":"SHORT")+" · R/R "+(risk? (reward/risk).toFixed(2):"—")+"R","#67b7ff");}}break;}
+        case "text": {const q=coord(p[0]);if(q.x!=null&&q.y!=null){el("circle",{cx:q.x,cy:q.y,r:3,fill:"#67b7ff"});nodeText(q.x+7,q.y-7,o.text,"#67b7ff",13);}break;}
+      }
+    }
+  }
+  function activate(id){active=id;pending=[];closeMenu();document.querySelectorAll("[data-draw-tool]").forEach(b=>b.classList.toggle("active",b.dataset.drawTool===id));const d=TOOLS.find(t=>t.id===id);notify(d?d.label+" فعال شد": "نشانگر فعال شد؛ ابزار انتخابی را روی نمودار اجرا کن");}
+  function pointFrom(param){if(!param?.point||param.time===undefined)return null;const price=candles.coordinateToPrice(param.point.y);return price==null?null:{time:param.time,price};}
+  function finishPolyline(){if(active!=="polyline"||pending.length<2)return;add("polyline",pending);pending=[];notify("خط چندبخشی ثبت شد");}
+  function click(param){
+    if(active==="cursor")return;
+    const p=pointFrom(param);if(!p)return;
+    if(active==="hide"||active==="lock"||active==="remove")return;
+    if(active==="horizontal"){add("horizontal",[p]);return;}
+    if(active==="cross"){add("cross",[p]);return;}
+    if(active==="text"){const t=window.prompt("متن یادداشت روی نمودار:");if(t?.trim())add("text",[p],t.trim().slice(0,160));return;}
+    if(active==="polyline"){pending.push(p);renderPreview();notify("نقطه بعدی را انتخاب کن؛ برای پایان Enter یا دوبار کلیک کن");return;}
+    pending.push(p);
+    const needed=["parallel","fibext","fibchannel","long","short","triangle"].includes(active)?3:2;
+    if(pending.length<needed){notify("نقطه "+(pending.length+1)+" از "+needed+" را انتخاب کن");return;}
+    const pts=pending.slice(0,needed);pending=[];
+    if(active==="trend")add("trend",pts);
+    else if(active==="measure"||active==="range")add(active,pts);
+    else if(["fib","fibext","fibchannel","parallel","long","short","rectangle","triangle"].includes(active))add(active,pts);
+    else notify("این ابزار هنوز نقطه معتبر دریافت نکرده است");
+  }
+  function renderPreview(){render();if(pending.length>1){const c=xy(pending);if(c.every(q=>q.x!=null&&q.y!=null))el("polyline",{points:c.map(q=>q.x+","+q.y).join(" "),fill:"none",stroke:"#67b7ff","stroke-width":2,"stroke-dasharray":"5 4"});}}
+  document.querySelectorAll(".tool").forEach(button=>button.addEventListener("click",()=>{const id=button.dataset.tool;if(id==="clear"){clear();notify("همه ترسیم‌ها حذف شدند");return;}activate(id||"cursor");document.querySelectorAll(".tool").forEach(x=>x.classList.toggle("active",x===button));}));
+  chart.subscribeClick(click);
+  chart.timeScale().subscribeVisibleTimeRangeChange(render);
+  chart.timeScale().subscribeVisibleLogicalRangeChange(render);
+  window.addEventListener("resize",render);
+  chartEl.addEventListener("dblclick",e=>{if(active==="polyline"){e.preventDefault();finishPolyline();}});
+  document.addEventListener("keydown",e=>{if(e.key==="Enter"&&active==="polyline")finishPolyline();if(e.key==="Escape"){pending=[];render();}});
+  const menu=document.getElementById("drawing-menu"),trigger=document.getElementById("drawing-menu-trigger"),panel=document.getElementById("drawing-menu-panel");
+  if(menu&&trigger&&panel){
+    TOOLS.forEach(def=>{
+      const button=document.createElement("button");
+      button.type="button";
+      button.className="draw-menu-item";
+      button.dataset.drawTool=def.id;
+      button.title=def.label;
+      button.setAttribute("aria-label",def.label);
+      const icon=document.createElement("span");
+      icon.className="draw-menu-icon";
+      icon.setAttribute("aria-hidden","true");
+      icon.textContent=def.icon;
+      button.append(icon);
+      button.addEventListener("click",()=>{
+        if(def.id==="hide"){hidden=!hidden;render();persist();closeMenu();notify(hidden?"ترسیم‌ها مخفی شدند":"ترسیم‌ها نمایش داده شدند");}
+        else if(def.id==="lock"){locked=!locked;persist();closeMenu();notify(locked?"ترسیم‌های فعلی قفل شدند":"قفل ترسیم‌های فعلی باز شد");}
+        else if(def.id==="remove"){clear();closeMenu();notify("همه اشیا حذف شدند");}
+        else activate(def.id);
+      });
+      panel.append(button);
+    });
+    trigger.addEventListener("click",e=>{e.stopPropagation();panel.hidden=!panel.hidden;trigger.setAttribute("aria-expanded",String(!panel.hidden));});
+    document.addEventListener("click",e=>{if(!menu.contains(e.target)){panel.hidden=true;trigger.setAttribute("aria-expanded","false");}});
+  }
+  function restore(){loadSaved();render();}
+  restore();
+  return {clear,activate,refresh:render,getObjects:()=>objects.map(o=>({...o})),finishPolyline};
+}
