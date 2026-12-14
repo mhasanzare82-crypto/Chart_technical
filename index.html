@@ -36,10 +36,17 @@
           <div class="price-line"><strong id="last-price">—</strong><span id="last-change">در انتظار داده بازار</span></div></div>
         <div class="chart-meta"><span id="data-status" class="status">آماده اتصال</span><span id="updated-at">—</span></div>
       </div>
-      <nav class="timebar" aria-label="تایم فریم سریع">
-        <span>بازه:</span><button data-interval="1m">1m</button><button data-interval="5m">5m</button>
-        <button data-interval="15m" class="selected">15m</button><button data-interval="1h">1H</button>
-        <button data-interval="4h">4H</button><button data-interval="1d">1D</button><span class="spacer"></span>
+      <nav class="timebar" aria-label="کنترل‌های نمودار">
+        <div id="timeframe-menu" class="compact-menu">
+          <button id="timeframe-menu-trigger" class="compact-menu-trigger" type="button" aria-expanded="false" aria-controls="timeframe-menu-panel"><span>تایم‌فریم</span><span class="menu-caret">⌄</span></button>
+          <div id="timeframe-menu-panel" class="timeframe-menu-panel" hidden aria-label="انتخاب تایم‌فریم">
+            <button data-interval="1m">1m</button><button data-interval="1h">1H</button>
+            <button data-interval="5m">5m</button><button data-interval="4h">4H</button>
+            <button data-interval="15m" class="selected">15m</button><button data-interval="1d">1D</button>
+            <span></span><button data-interval="1w">1W</button>
+          </div>
+        </div>
+        <span class="spacer"></span>
         <div id="drawing-menu" class="drawing-menu">
           <button id="drawing-menu-trigger" class="drawing-menu-trigger" type="button" aria-expanded="false" aria-controls="drawing-menu-panel" title="ابزارهای ترسیم">
             <span aria-hidden="true">✎</span><span>ابزارها</span><span class="menu-caret" aria-hidden="true">⌄</span>
