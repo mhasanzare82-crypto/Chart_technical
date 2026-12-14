@@ -30,6 +30,62 @@ export function mountDrawingTools({chart,candles,chartEl,onToast=()=>{},context=
   interaction.style.cssText="position:absolute;inset:0;z-index:6;pointer-events:none;touch-action:none;background:transparent;";
   chartEl.append(interaction);
   let floatingPoint=null, pointerDown=null;
+  const actionBar=document.createElement("div");
+  actionBar.className="drawing-object-actions";
+  actionBar.style.cssText="position:absolute;display:none;z-index:30;gap:4px;padding:4px;border:1px solid #52657a;border-radius:8px;background:#17212e;box-shadow:0 4px 14px #0006;direction:ltr;";
+  const makeAction=(label,title,handler)=>{
+    const b=document.createElement("button");b.type="button";b.textContent=label;b.title=title;b.setAttribute("aria-label",title);
+    b.style.cssText="width:28px;height:28px;padding:0;border:0;border-radius:5px;background:#26384c;color:#eef5ff;font-size:15px;cursor:pointer;";
+    b.addEventListener("click",event=>{event.preventDefault();event.stopPropagation();handler();});
+    actionBar.append(b);return b;
+  };
+  const editButton=makeAction("✎","ویرایش تنظیمات ترسیم انتخاب‌شده",()=>openObjectSettings());
+  const deleteButton=makeAction("⌫","حذف ترسیم انتخاب‌شده",()=>{
+    if(!selectedId)return;
+    const id=selectedId;objects=objects.filter(o=>o.id!==id);selectedId=null;actionBar.style.display="none";render();persist();notify("ترسیم انتخاب‌شده حذف شد");
+  });
+  chartEl.append(actionBar);
+  function selectedScreenPoint(object){
+    const points=xy(object.points).filter(p=>p.x!=null&&p.y!=null);
+    if(!points.length)return null;
+    return {x:Math.max(8,Math.min(chartEl.clientWidth-72,Math.min(...points.map(p=>p.x)))),y:Math.max(8,Math.min(chartEl.clientHeight-42,Math.min(...points.map(p=>p.y))-40))};
+  }
+  function positionActionBar(){
+    const object=objects.find(o=>o.id===selectedId);
+    if(!object||object.visible===false||hidden){actionBar.style.display="none";return;}
+    const p=selectedScreenPoint(object);if(!p){actionBar.style.display="none";return;}
+    actionBar.style.display="flex";actionBar.style.left=p.x+"px";actionBar.style.top=p.y+"px";
+    editButton.disabled=!!(object.locked||locked);editButton.style.opacity=editButton.disabled?".45":"1";
+    deleteButton.disabled=!!(object.locked||locked);deleteButton.style.opacity=deleteButton.disabled?".45":"1";
+  }
+  function openObjectSettings(){
+    const object=objects.find(o=>o.id===selectedId);if(!object)return;
+    if(object.locked||locked){notify("ابتدا قفل ترسیم را باز کن");return;}
+    let modal=document.getElementById("drawing-object-settings");
+    if(!modal){
+      modal=document.createElement("div");modal.id="drawing-object-settings";
+      modal.style.cssText="position:absolute;z-index:40;inset:8px;display:none;align-items:center;justify-content:center;background:#0008;direction:rtl;";
+      modal.innerHTML='<form style="width:min(290px,95%);padding:14px;border:1px solid #52657a;border-radius:10px;background:#17212e;color:#eef5ff;font:13px system-ui;display:grid;gap:10px"><strong>تنظیمات ترسیم</strong><label>رنگ خط <input name="color" type="color" value="#e5b454" style="float:left"></label><label>ضخامت <input name="width" type="number" min="1" max="8" step="0.5" value="2" style="float:left;width:70px"></label><label>رنگ داخل <input name="fill" type="color" value="#67b7ff" style="float:left"></label><label>شفافیت <input name="opacity" type="number" min="0" max="100" value="15" style="float:left;width:70px"></label><label>متن <input name="text" type="text" maxlength="160" style="width:100%;box-sizing:border-box"></label><div style="display:flex;gap:8px;justify-content:flex-end"><button type="button" data-cancel>انصراف</button><button type="submit">ذخیره</button></div></form>';
+      chartEl.append(modal);
+      modal.querySelector("[data-cancel]").addEventListener("click",()=>modal.style.display="none");
+      modal.addEventListener("click",event=>{if(event.target===modal)modal.style.display="none";});
+      modal.querySelector("form").addEventListener("submit",event=>{
+        event.preventDefault();const target=objects.find(o=>o.id===modal.dataset.object);if(!target)return;
+        const form=new FormData(event.currentTarget),meta={...(target.meta||{})};
+        meta.color=String(form.get("color")||"#e5b454");meta.width=Math.max(1,Math.min(8,Number(form.get("width"))||2));
+        meta.fill=String(form.get("fill")||"#67b7ff");meta.opacity=Math.max(0,Math.min(100,Number(form.get("opacity"))||0));
+        target.meta=meta;
+        if(target.type==="text")target.text=String(form.get("text")||"").slice(0,160);
+        modal.style.display="none";render();persist();notify("تنظیمات همین ترسیم ذخیره شد");
+      });
+    }
+    modal.dataset.object=object.id;
+    const form=modal.querySelector("form"),meta=object.meta||{};
+    form.elements.color.value=meta.color||"#e5b454";form.elements.width.value=meta.width||2;
+    form.elements.fill.value=meta.fill||"#67b7ff";form.elements.opacity.value=meta.opacity??15;
+    form.elements.text.value=object.text||"";
+    modal.style.display="flex";
+  }
 
   const el=(name,attrs={},parent=svg)=>{const n=document.createElementNS(ns,name);for(const [k,v] of Object.entries(attrs))n.setAttribute(k,String(v));parent.append(n);return n;};
   const fmt=n=>Number(n).toLocaleString("en-US",{maximumFractionDigits:6});
@@ -93,6 +149,7 @@ export function mountDrawingTools({chart,candles,chartEl,onToast=()=>{},context=
         el("circle",{cx:q.x,cy:q.y,r:7,fill:"#17212e",stroke:"#67b7ff","stroke-width":2,"data-anchor":index,"data-object":selected.id,style:"pointer-events:all;cursor:grab"});
       });
     }
+    positionActionBar();
   }
   function segmentDistance(p,a,b){
     const dx=b.x-a.x,dy=b.y-a.y,len=dx*dx+dy*dy;
