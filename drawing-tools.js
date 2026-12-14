@@ -99,28 +99,81 @@ export function mountDrawingTools({chart,candles,chartEl,onToast=()=>{},context=
     const t=len?Math.max(0,Math.min(1,((p.x-a.x)*dx+(p.y-a.y)*dy)/len)):0;
     return Math.hypot(p.x-(a.x+t*dx),p.y-(a.y+t*dy));
   }
-  // Select and drag a complete drawing by grabbing its line/body; anchor handles edit individual points.
+  function insidePolygon(p,points){
+    let inside=false;
+    for(let i=0,j=points.length-1;i<points.length;j=i++){
+      const a=points[i],b=points[j];
+      if(((a.y>p.y)!==(b.y>p.y))&&(p.x<(b.x-a.x)*(p.y-a.y)/(b.y-a.y)+a.x))inside=!inside;
+    }
+    return inside;
+  }
+  function objectHitDistance(object,p){
+    const points=xy(object.points);
+    if(!points.length||points.some(q=>q.x==null||q.y==null))return Infinity;
+    const distPoint=q=>Math.hypot(p.x-q.x,p.y-q.y);
+    const distLine=(a,b)=>segmentDistance(p,a,b);
+    const minSegments=arr=>arr.slice(1).reduce((d,q,i)=>Math.min(d,distLine(arr[i],q)),Infinity);
+    const polygonDistance=arr=>{
+      if(insidePolygon(p,arr))return 0;
+      return minSegments([...arr,arr[0]]);
+    };
+    const [a,b,c]=points, raw=object.points;
+    switch(object.type){
+      case "horizontal": case "fib": {
+        const levels=object.type==="horizontal"?[raw[0].price]:[0,.236,.382,.5,.618,.786,1].map(v=>raw[0].price+(raw[1].price-raw[0].price)*v);
+        return Math.min(...levels.map(price=>{const y=candles.priceToCoordinate(price);return y==null?Infinity:Math.abs(p.y-y);}));
+      }
+      case "cross": return Math.min(Math.abs(p.x-a.x),Math.abs(p.y-a.y));
+      case "fibext": {
+        const d=raw[1].price-raw[0].price;
+        return Math.min(...[0,.618,1,1.618,2,2.618].map(v=>{const y=candles.priceToCoordinate(raw[2].price+d*v);return y==null?Infinity:Math.abs(p.y-y);}));
+      }
+      case "fibchannel": {
+        const d=raw[2].price-raw[0].price;
+        const lines=[0,.382,.5,.618,1].map(v=>[coord({time:raw[0].time,price:raw[0].price+d*v}),coord({time:raw[1].time,price:raw[1].price+d*v})]);
+        return Math.min(...lines.map(pair=>pair.some(q=>q.x==null||q.y==null)?Infinity:distLine(pair[0],pair[1])));
+      }
+      case "trend": case "measure": case "polyline": return points.length===1?distPoint(a):minSegments(points);
+      case "rectangle": case "range": {
+        const shape=[a,{x:b.x,y:a.y},b,{x:a.x,y:b.y}];
+        return polygonDistance(shape);
+      }
+      case "triangle": return polygonDistance(points);
+      case "parallel": {
+        const offset=raw[2].price-raw[0].price;
+        const d=coord({time:raw[1].time,price:raw[1].price+offset}),e=coord({time:raw[0].time,price:raw[0].price+offset});
+        return d.x==null||e.x==null?Infinity:polygonDistance([a,b,d,e]);
+      }
+      case "long": case "short": {
+        const x0=a.x, y1=b.y, y2=c.y;
+        if(p.x>=x0&&p.x<=chartEl.clientWidth&&p.y>=Math.min(a.y,y1,y2)&&p.y<=Math.max(a.y,y1,y2))return 0;
+        return Math.min(distLine(a,{x:chartEl.clientWidth,y:a.y}),distLine(b,{x:chartEl.clientWidth,y:b.y}),distLine(c,{x:chartEl.clientWidth,y:c.y}));
+      }
+      case "text": return distPoint(a);
+      default: return points.length===1?distPoint(a):minSegments(points);
+    }
+  }
+  function findHit(p,tolerance=16){
+    let hit=null,best=tolerance;
+    for(const object of [...objects].reverse()){
+      if(object.visible===false)continue;
+      const distance=objectHitDistance(object,p);
+      if(distance<best){best=distance;hit=object;}
+    }
+    return hit;
+  }
   chartEl.addEventListener("pointerdown",event=>{
     if(active!=="cursor"||event.target.closest?.("[data-anchor]"))return;
     const rect=chartEl.getBoundingClientRect(),p={x:event.clientX-rect.left,y:event.clientY-rect.top};
-    let hit=null,best=13;
-    for(const object of [...objects].reverse()){
-      if(object.visible===false||object.locked||locked)continue;
-      const points=xy(object.points).filter(q=>q.x!=null&&q.y!=null);
-      if(!points.length)continue;
-      let distance=Infinity;
-      if(points.length===1)distance=Math.hypot(p.x-points[0].x,p.y-points[0].y);
-      else for(let i=1;i<points.length;i++)distance=Math.min(distance,segmentDistance(p,points[i-1],points[i]));
-      if(distance<best){best=distance;hit=object;}
-    }
-    if(!hit)return;
-    event.preventDefault();event.stopPropagation();selectedId=hit.id;
-    dragging={mode:"move",id:hit.id,startX:p.x,startY:p.y,original:hit.points.map(q=>({...q}))};
-    render();
+    const hit=findHit(p,18);
+    if(!hit){selectedId=null;render();return;}
+    event.preventDefault();event.stopPropagation();selectedId=hit.id;render();
+    if(hit.locked||locked){notify("این ترسیم قفل است؛ ابتدا قفل آن را باز کن");return;}
+    dragging={mode:"move",id:hit.id,startX:p.x,startY:p.y,original:hit.points.map(q=>({...q})),pointerId:event.pointerId};
     try{chartEl.setPointerCapture(event.pointerId)}catch{}
   },true);
   chartEl.addEventListener("pointermove",event=>{
-    if(!dragging||dragging.mode!=="move")return;
+    if(!dragging||dragging.mode!=="move"||dragging.pointerId!==event.pointerId)return;
     const rect=chartEl.getBoundingClientRect(),dx=event.clientX-rect.left-dragging.startX,dy=event.clientY-rect.top-dragging.startY;
     const object=objects.find(o=>o.id===dragging.id);if(!object)return;
     object.points=dragging.original.map(original=>{
@@ -131,27 +184,37 @@ export function mountDrawingTools({chart,candles,chartEl,onToast=()=>{},context=
     });
     render();
   },true);
-  chartEl.addEventListener("pointerup",()=>{if(dragging?.mode==="move"){dragging=null;persist();}},true);
-  chartEl.addEventListener("pointercancel",()=>{if(dragging?.mode==="move"){dragging=null;persist();}},true);
+  const finishMove=event=>{
+    if(dragging?.mode!=="move"||(event&&dragging.pointerId!==event.pointerId))return;
+    dragging=null;persist();
+  };
+  chartEl.addEventListener("pointerup",finishMove,true);
+  chartEl.addEventListener("pointercancel",finishMove,true);
   svg.addEventListener("pointerdown",event=>{
     const handle=event.target.closest?.("[data-anchor]");
     if(!handle)return;
     event.preventDefault();event.stopPropagation();
     const object=objects.find(o=>o.id===handle.getAttribute("data-object"));
-    if(!object||object.locked||locked)return;
-    dragging={mode:"anchor",id:object.id,index:Number(handle.getAttribute("data-anchor"))};
+    if(!object)return;
+    selectedId=object.id;
+    if(object.locked||locked){notify("این ترسیم قفل است؛ ابتدا قفل آن را باز کن");return;}
+    dragging={mode:"anchor",id:object.id,index:Number(handle.getAttribute("data-anchor")),pointerId:event.pointerId};
     try{svg.setPointerCapture(event.pointerId)}catch{}
   });
   svg.addEventListener("pointermove",event=>{
-    if(!dragging||dragging.mode!=="anchor")return;
+    if(!dragging||dragging.mode!=="anchor"||dragging.pointerId!==event.pointerId)return;
     const rect=chartEl.getBoundingClientRect(),x=event.clientX-rect.left,y=event.clientY-rect.top;
     const time=chart.timeScale().coordinateToTime(x),price=candles.coordinateToPrice(y);
     if(time==null||price==null||!Number.isFinite(Number(price)))return;
     const object=objects.find(o=>o.id===dragging.id);if(!object)return;
     object.points[dragging.index]={time,price:Number(price)};render();
   });
-  svg.addEventListener("pointerup",()=>{if(dragging){dragging=null;persist();}});
-  svg.addEventListener("pointercancel",()=>{if(dragging){dragging=null;persist();}});
+  const finishAnchor=event=>{
+    if(dragging?.mode!=="anchor"||(event&&dragging.pointerId!==event.pointerId))return;
+    dragging=null;persist();
+  };
+  svg.addEventListener("pointerup",finishAnchor);
+  svg.addEventListener("pointercancel",finishAnchor);
   function syncInteraction(){
     const enabled=active!=="cursor";
     interaction.style.pointerEvents=enabled?"auto":"none";
@@ -238,14 +301,9 @@ export function mountDrawingTools({chart,candles,chartEl,onToast=()=>{},context=
     if(active!=="cursor")return;
     const p=pointFrom(param);if(!p)return;
     if(active==="cursor"){
-      let best=null,bestDistance=18;
-      for(const object of [...objects].reverse()){
-        if(object.visible===false)continue;
-        const coords=xy(object.points);
-        coords.forEach((q,index)=>{if(q.x==null||q.y==null)return;const d=Math.hypot(q.x-param.point.x,q.y-param.point.y);if(d<bestDistance){bestDistance=d;best={object,index};}});
-      }
-      selectedId=best?.object.id||null;render();
-      if(best)notify("ترسیم انتخاب شد؛ برای ویرایش، دستگیره‌های آبی را جابه‌جا کن");
+      const hit=findHit({x:param.point.x,y:param.point.y},18);
+      selectedId=hit?.id||null;render();
+      if(hit)notify(hit.locked||locked?"ترسیم قفل است؛ برای تغییر، ابتدا قفل آن را باز کن":"ترسیم انتخاب شد؛ برای ویرایش نقاط، دستگیره‌های آبی را بکش و برای جابه‌جایی، بدنه ترسیم را بکش");
       return;
     }
     if(active==="hide"||active==="lock"||active==="remove")return;
