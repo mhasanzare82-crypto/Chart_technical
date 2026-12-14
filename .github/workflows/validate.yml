@@ -24,3 +24,4 @@ jobs:
           node --check --input-type=module < drawing-tool-registry.js
           node --check --input-type=module < drawing-settings.js
           node --check --input-type=module < drawing-persistence.js
+          node --check --input-type=module < drawing-hit-testing.js
