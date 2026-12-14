@@ -36,18 +36,21 @@
           <div class="price-line"><strong id="last-price">—</strong><span id="last-change">در انتظار داده بازار</span></div></div>
         <div class="chart-meta"><span id="data-status" class="status">آماده اتصال</span><span id="updated-at">—</span></div>
       </div>
-      <nav class="timebar" aria-label="تایم فریم سریع">
-        <span>بازه:</span><button data-interval="1m">1m</button><button data-interval="5m">5m</button>
-        <button data-interval="15m" class="selected">15m</button><button data-interval="1h">1H</button>
-        <button data-interval="4h">4H</button><button data-interval="1d">1D</button><span class="spacer"></span>
-        <div id="drawing-menu" class="drawing-menu">
-          <button id="drawing-menu-trigger" class="drawing-menu-trigger" type="button" aria-expanded="false" aria-controls="drawing-menu-panel" title="ابزارهای ترسیم">
-            <span aria-hidden="true">✎</span><span>ابزارها</span><span class="menu-caret" aria-hidden="true">⌄</span>
-          </button>
-          <div id="drawing-menu-panel" class="drawing-menu-panel" hidden aria-label="ابزارهای ترسیم و تحلیل"></div>
+      <section id="chart-controls" class="chart-controls" aria-label="تایم‌فریم‌ها و ابزارهای نمودار">
+        <div class="controls-section">
+          <h3>تایم‌فریم</h3>
+          <div class="timeframe-grid">
+            <button data-interval="1m">1m</button><button data-interval="5m">5m</button><button data-interval="15m" class="selected">15m</button>
+            <button data-interval="30m">30m</button><button data-interval="1h">1H</button><button data-interval="4h">4H</button>
+            <button data-interval="1d">1D</button><button data-interval="1w">1W</button><button data-interval="1M">1M</button>
+            <button id="fit" title="نمایش همه کندل‌ها">Fit</button>
+          </div>
         </div>
-        <button id="fit" title="نمایش همه کندل‌ها">Fit</button>
-      </nav>
+        <div class="controls-section tools-section">
+          <h3>ابزارهای ترسیم و تحلیل</h3>
+          <div id="drawing-menu-panel" class="drawing-menu-panel" aria-label="ابزارهای ترسیم و تحلیل"></div>
+        </div>
+      </section>
       <div class="chart-area">
         <aside class="drawing-tools" aria-label="ابزارهای نمودار">
           <button class="tool active" data-tool="cursor" title="نشانگر">⌖</button>
