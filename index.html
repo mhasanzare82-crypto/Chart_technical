@@ -41,20 +41,14 @@
         <button data-interval="15m" class="selected">15m</button><button data-interval="1h">1H</button>
         <button data-interval="4h">4H</button><button data-interval="1d">1D</button><span class="spacer"></span>
         <div id="drawing-menu" class="drawing-menu">
-          <button id="drawing-menu-trigger" class="drawing-menu-trigger" type="button" aria-expanded="false" aria-controls="drawing-menu-panel" title="ابزارهای ترسیم">
-            <span aria-hidden="true">✎</span><span>ابزارها</span><span class="menu-caret" aria-hidden="true">⌄</span>
+          <button id="drawing-menu-trigger" class="drawing-menu-trigger" type="button" aria-label="باز کردن ابزارهای نمودار" aria-expanded="false" aria-controls="drawing-menu-panel" title="ابزارهای نمودار">
+            <span aria-hidden="true">✎</span>
           </button>
           <div id="drawing-menu-panel" class="drawing-menu-panel" hidden aria-label="ابزارهای ترسیم و تحلیل"></div>
         </div>
         <button id="fit" title="نمایش همه کندل‌ها">Fit</button>
       </nav>
       <div class="chart-area">
-        <aside class="drawing-tools" aria-label="ابزارهای نمودار">
-          <button class="tool active" data-tool="cursor" title="نشانگر">⌖</button>
-          <button class="tool" data-tool="trend" title="خط روند">／</button>
-          <button class="tool" data-tool="horizontal" title="خط افقی">―</button>
-          <button class="tool" data-tool="clear" title="پاک‌کردن ترسیم‌ها">⌫</button>
-        </aside>
         <div id="chart" role="img" aria-label="نمودار کندل استیک بازار"></div>
       </div>
       <footer class="chart-footer"><span id="candle-count">۰ کندل</span><span>نمودارها با TradingView Lightweight Charts</span></footer>
