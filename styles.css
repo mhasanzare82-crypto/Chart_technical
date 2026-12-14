@@ -106,3 +106,56 @@
 .market-settings-popover .compact-load{width:100%;height:36px}
 .timebar .timeframe-menu{flex:0 0 auto}
 @media(max-width:520px){.market-settings-popover{right:auto;left:0}.market-settings-fields .symbol-control input,.market-settings-fields .exchange-control select,.market-settings-fields .market-control select{width:145px}}
+
+
+/* Keep temporary market settings popup fully visible on narrow screens.
+   The old mobile overflow-x:auto rule clipped its vertical dropdown. */
+.timebar{
+  overflow:visible !important;
+  overflow-x:visible !important;
+  overflow-y:visible !important;
+  align-items:center;
+}
+.market-settings-menu{
+  position:relative;
+  flex:0 0 auto;
+  z-index:100;
+}
+.market-settings-popover{
+  z-index:110;
+  max-height:min(70vh,420px);
+  overflow-y:auto;
+}
+.market-settings-fields{
+  display:flex;
+  flex-direction:column;
+  align-items:stretch;
+  width:100%;
+}
+.market-settings-fields .compact-market-control{
+  width:100%;
+  min-width:0;
+  display:flex;
+  flex-direction:row;
+  align-items:center;
+  justify-content:space-between;
+}
+.market-settings-fields .compact-market-control input,
+.market-settings-fields .compact-market-control select{
+  flex:0 1 165px;
+  min-width:0;
+  max-width:165px;
+}
+@media(max-width:720px){
+  .timebar{
+    overflow:visible !important;
+    overflow-x:visible !important;
+    overflow-y:visible !important;
+    align-items:center;
+  }
+  .market-settings-popover{
+    right:auto;
+    left:0;
+    width:min(280px,calc(100vw - 24px));
+  }
+}
