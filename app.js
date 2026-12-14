@@ -1,5 +1,6 @@
 import {fetchCandles} from "./adapters.js";
 import {mountDrawingTools} from "./drawing-tools.js";
+import {mountHomePanels} from "./home-panels.js";
 const $=id=>document.getElementById(id);
 const chartEl=$("chart");
 const chart=LightweightCharts.createChart(chartEl,{layout:{background:{type:"solid",color:"#171f2b"},textColor:"#c7d2df"},grid:{vertLines:{color:"#253141"},horzLines:{color:"#253141"}},rightPriceScale:{borderColor:"#344154"},timeScale:{borderColor:"#344154",timeVisible:true,secondsVisible:false},crosshair:{mode:LightweightCharts.CrosshairMode.Normal},localization:{locale:"en-US"}});
@@ -8,6 +9,7 @@ const volume=chart.addHistogramSeries({priceFormat:{type:"volume"},priceScaleId:
 let timer=null,loading=false;
 function toast(message){const el=$("toast");el.textContent=message;el.classList.add("show");clearTimeout(timer);timer=setTimeout(()=>el.classList.remove("show"),4200)}
 const drawingTools=mountDrawingTools({chart,candles,chartEl,onToast:toast});
+mountHomePanels({chartEl});
 function setStatus(message,error=false){$("data-status").textContent=message;$("data-status").classList.toggle("error",error);$("connection-message").textContent=message}
 function marketLabel(){return $("market").value==="futures"?"فیوچرز":"اسپات"}
 function updateMeta(data){const last=data.at(-1),prev=data.at(-2);$("last-price").textContent=last.close.toLocaleString("en-US",{maximumFractionDigits:8});if(prev){const pct=(last.close-prev.close)/prev.close*100;$("last-change").textContent=(pct>=0?"+":"")+pct.toFixed(2)+"%";$("last-change").style.color=pct>=0?"#23b995":"#e15b68"}$("instrument").innerHTML=$("symbol").value.toUpperCase()+" <span>"+$("exchange").value+" · "+marketLabel()+"</span>";$("updated-at").textContent="به‌روزرسانی "+new Date().toLocaleTimeString("fa-IR");$("candle-count").textContent=data.length.toLocaleString("fa-IR")+" کندل";$("stat-exchange").textContent=$("exchange").value;$("stat-market").textContent=marketLabel();$("stat-symbol").textContent=$("symbol").value.toUpperCase();$("stat-candles").textContent=data.length}
