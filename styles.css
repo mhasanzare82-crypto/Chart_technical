@@ -149,3 +149,57 @@ body{height:100vh;height:100dvh;display:flex;flex-direction:column;overflow:hidd
  .chart-panel>.timebar{flex-basis:40px!important;min-height:40px}
  .chart-panel>.chart-area{min-height:180px!important}
 }
+
+
+/* Functional dropdown surfaces for the timeframe and app-section controls. */
+.timebar{position:relative;z-index:30;overflow:visible}
+.timeframe-menu,.home-panels-menu{position:relative;display:flex;align-items:center;flex:0 0 auto;z-index:35}
+.timebar .timeframe-menu-trigger,.timebar .home-panels-trigger{
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;
+  min-width:58px;height:32px;padding:0 10px;border:1px solid #3a4a5e;
+  border-radius:7px;background:#202d3c;color:var(--text);cursor:pointer;
+  font:inherit;font-weight:650;white-space:nowrap
+}
+.timebar .home-panels-trigger{min-width:36px;width:36px;padding:0;font-size:18px}
+.timebar .timeframe-menu-trigger:hover,.timebar .home-panels-trigger:hover,
+.timebar .timeframe-menu-trigger[aria-expanded="true"],.timebar .home-panels-trigger[aria-expanded="true"]{
+  background:#304258;border-color:#63809f;color:#fff
+}
+.menu-caret{font-size:13px;color:var(--muted)}
+.timeframe-menu-panel,.home-panels-popover{
+  position:absolute;top:calc(100% + 7px);right:0;z-index:1000;
+  padding:8px;background:#17212e;border:1px solid #3a4a5e;border-radius:9px;
+  box-shadow:0 14px 36px #000b
+}
+.timeframe-menu-panel[hidden],.home-panels-popover[hidden]{display:none!important}
+.timeframe-menu-panel{width:156px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
+.timebar .timeframe-menu-panel button{
+  min-width:0;height:32px;padding:4px 5px;border:1px solid transparent;
+  border-radius:6px;background:#202d3c;color:var(--text);font-size:11px;cursor:pointer
+}
+.timebar .timeframe-menu-panel button:hover,.timebar .timeframe-menu-panel button.selected{
+  background:#285044;border-color:#3e9b7e;color:#fff
+}
+.home-panels-popover{width:min(310px,calc(100vw - 24px));max-height:min(70vh,520px);overflow:auto}
+.home-panels-icons{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;padding-bottom:9px;border-bottom:1px solid #344154}
+.timebar .home-panels-icons .home-panel-icon{
+  display:grid;place-items:center;min-width:0;height:38px;padding:0;
+  border:1px solid #3a4a5e;border-radius:7px;background:#202d3c;color:#c7d2df;
+  font-size:17px;cursor:pointer
+}
+.timebar .home-panels-icons .home-panel-icon:hover,
+.timebar .home-panels-icons .home-panel-icon.active{
+  background:#285044;border-color:#3e9b7e;color:#fff
+}
+.home-panel-content{padding-top:10px}
+.home-panel-content [data-panel][hidden]{display:none!important}
+.home-panel-content h2{margin:0 0 10px;font-size:13px;color:var(--text)}
+.home-panel-content p{margin:0 0 10px;font-size:11px;line-height:1.7;color:var(--muted)}
+.home-panel-content dl{margin:0}
+.home-panel-content dl div{display:flex;justify-content:space-between;gap:12px;padding:7px 0;border-bottom:1px solid #293443;font-size:11px}
+.home-panel-content dt{color:var(--muted)}
+.home-panel-content dd{margin:0;color:var(--text);font-weight:600}
+@media(max-width:520px){
+ .timeframe-menu-panel{right:0}
+ .home-panels-popover{right:auto;left:0}
+}
