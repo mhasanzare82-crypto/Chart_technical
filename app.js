@@ -1,12 +1,10 @@
 import {fetchCandles} from "./adapters.js";
 import {mountHomePanels} from "./home-panels.js";
-import {installTouchInput} from "./touch-input.js";
 const $=id=>document.getElementById(id);
 const chartEl=$("chart");
 if(!chartEl) throw new Error("عنصر نمودار در صفحه پیدا نشد");
 if(!window.LightweightCharts?.createChart){const status=$("data-status");if(status)status.textContent="وضعیت اتصال: کتابخانه نمودار بارگذاری نشد؛ اتصال اینترنت را بررسی کن";throw new Error("Lightweight Charts library failed to load");}
 const chart=LightweightCharts.createChart(chartEl,{autoSize:true,layout:{background:{type:"solid",color:"#171f2b"},textColor:"#c7d2df"},grid:{vertLines:{color:"#253141"},horzLines:{color:"#253141"}},rightPriceScale:{borderColor:"#344154"},timeScale:{borderColor:"#344154",timeVisible:true,secondsVisible:false},crosshair:{mode:LightweightCharts.CrosshairMode.Normal},localization:{locale:"en-US"}});
-installTouchInput(chartEl);
 const candles=chart.addCandlestickSeries({upColor:"#23b995",downColor:"#e15b68",borderUpColor:"#23b995",borderDownColor:"#e15b68",wickUpColor:"#23b995",wickDownColor:"#e15b68"});
 const volume=chart.addHistogramSeries({priceFormat:{type:"volume"},priceScaleId:"volume",lastValueVisible:false,priceLineVisible:false});chart.priceScale("volume").applyOptions({scaleMargins:{top:.82,bottom:0}});
 let timer=null,loading=false,brokerFrame=null;
