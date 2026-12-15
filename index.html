@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#10151d">
   <title>Chart Technical | نمودار بازار</title>
-  <link rel="stylesheet" href="./styles.css?v=20261215-6">
+  <link rel="stylesheet" href="./styles.css?v=20261215-7">
   <script src="https://unpkg.com/lightweight-charts@4.2.3/dist/lightweight-charts.standalone.production.js"></script>
 </head>
 <body>
@@ -79,9 +79,9 @@
           </div>
         </div>
 
-                <div id="drawing-menu" class="drawing-menu">
-          <button id="drawing-menu-trigger" class="drawing-menu-trigger" type="button" aria-label="ابزارهای نمودار" aria-expanded="false" aria-controls="drawing-menu-panel" title="ابزارهای نمودار"><span aria-hidden="true">✎</span></button>
-          <div id="drawing-menu-panel" class="drawing-menu-panel" hidden aria-label="ابزارهای ترسیم و تحلیل"></div>
+                <div class="paint-controls" role="group" aria-label="نقاشی آزاد روی نمودار">
+          <button id="paint-mode-toggle" class="paint-mode-toggle" type="button" aria-pressed="false" title="فعال‌سازی نقاشی آزاد" aria-label="فعال‌سازی نقاشی آزاد">✎</button>
+          <button id="paint-clear" class="paint-clear" type="button" title="پاک کردن نقاشی‌ها" aria-label="پاک کردن نقاشی‌ها">⌫</button>
         </div>
 
         <button id="fit" title="نمایش همه کندل‌ها">Fit</button>
@@ -90,6 +90,6 @@
     </section>
   </main>
   <div id="toast" role="status" aria-live="polite"></div>
-  <script type="module" src="./app.js?v=20261215-6"></script>
+  <script type="module" src="./app.js?v=20261215-7"></script>
 </body>
 </html>
