@@ -4,6 +4,7 @@ name: Chart Technical Android APK (post web build)
     branches:
       - feature/android-webview-apk
       - fix/chart-runtime-stability
+      - cleanup/remove-drawing-features
   workflow_dispatch:
 
 permissions:
