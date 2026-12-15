@@ -61,6 +61,17 @@ $("load").addEventListener("click",load);$("refresh").addEventListener("click",l
 const timeframeMenu=$("timeframe-menu"),timeframeTrigger=$("timeframe-menu-trigger"),timeframePanel=$("timeframe-menu-panel");timeframeTrigger.addEventListener("click",event=>{event.stopPropagation();timeframePanel.hidden=!timeframePanel.hidden;timeframeTrigger.setAttribute("aria-expanded",String(!timeframePanel.hidden))});timeframePanel.addEventListener("click",event=>{if(event.target.closest("[data-interval]")){timeframePanel.hidden=true;timeframeTrigger.setAttribute("aria-expanded","false")}});document.addEventListener("click",event=>{if(!timeframeMenu.contains(event.target)){timeframePanel.hidden=true;timeframeTrigger.setAttribute("aria-expanded","false")}});document.querySelectorAll("[data-interval]").forEach(b=>b.addEventListener("click",()=>{$("interval").value=b.dataset.interval;$("interval").dispatchEvent(new Event("change"))}));
 
 $("fit").addEventListener("click",()=>{if(brokerFrame){toast("برای نمودار بروکری از گزینه Fit در نوار داخلی TradingView استفاده کن");return;}chart.timeScale().fitContent();});
+
+const fullscreenToggle=$("fullscreen-toggle");
+function setChartFullscreen(enabled){
+  document.body.classList.toggle("chart-fullscreen",enabled);
+  fullscreenToggle.setAttribute("aria-pressed",String(enabled));
+  fullscreenToggle.title=enabled?"خروج از تمام‌صفحه":"تمام‌صفحه نمودار";
+  fullscreenToggle.setAttribute("aria-label",fullscreenToggle.title);
+  requestAnimationFrame(()=>requestAnimationFrame(resizeChart));
+}
+fullscreenToggle.addEventListener("click",()=>setChartFullscreen(!document.body.classList.contains("chart-fullscreen")));
+document.addEventListener("keydown",event=>{if(event.key==="Escape"&&document.body.classList.contains("chart-fullscreen"))setChartFullscreen(false)});
 const resizeChart=()=>{
   const width=Math.floor(chartEl.clientWidth),height=Math.floor(chartEl.clientHeight);
   if(width>0&&height>0) {
