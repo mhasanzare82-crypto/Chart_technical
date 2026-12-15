@@ -25,6 +25,17 @@ public class MainActivity extends Activity {
         }
 
         @Override
+        public boolean dispatchTouchEvent(MotionEvent event) {
+            int action = event.getActionMasked();
+            if (action == MotionEvent.ACTION_DOWN || action == MotionEvent.ACTION_MOVE) {
+                if (getParent() != null) getParent().requestDisallowInterceptTouchEvent(true);
+            } else if (action == MotionEvent.ACTION_UP || action == MotionEvent.ACTION_CANCEL) {
+                if (getParent() != null) getParent().requestDisallowInterceptTouchEvent(false);
+            }
+            return super.dispatchTouchEvent(event);
+        }
+
+        @Override
         public boolean onTouchEvent(MotionEvent event) {
             if (event.getActionMasked() == MotionEvent.ACTION_DOWN
                     || event.getActionMasked() == MotionEvent.ACTION_MOVE) {
@@ -42,6 +53,9 @@ public class MainActivity extends Activity {
 
         webView = new ChartWebView(this);
         webView.setBackgroundColor(android.graphics.Color.rgb(16, 21, 29));
+        webView.setOverScrollMode(View.OVER_SCROLL_NEVER);
+        webView.setVerticalScrollBarEnabled(false);
+        webView.setHorizontalScrollBarEnabled(false);
 
         WebSettings settings = webView.getSettings();
         settings.setJavaScriptEnabled(true);
