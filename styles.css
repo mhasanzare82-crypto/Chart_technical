@@ -504,3 +504,22 @@ body>.topbar,
   .chart-area{top:44px!important}
   #fit{height:30px;min-width:44px;padding:0 8px}
 }
+
+
+/* Android WebView touch hit-testing: make the chart surface the actual gesture target. */
+.chart-area,#chart{
+  pointer-events:auto!important;
+  touch-action:none!important;
+  -webkit-user-select:none!important;
+  user-select:none!important;
+}
+#chart>div,#chart canvas{
+  pointer-events:auto!important;
+  touch-action:none!important;
+}
+#chart .chart-drawing-overlay{
+  pointer-events:none!important;
+}
+#chart .chart-drawing-interaction{
+  touch-action:none!important;
+}
