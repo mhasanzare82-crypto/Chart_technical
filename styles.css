@@ -270,3 +270,43 @@
   .chart-meta{font-size:8px;gap:6px}
   .chart-meta .status{font-size:9px}
 }
+
+
+/* Compact two-row chart header */
+.topbar{height:auto;min-height:0;display:flex;flex-direction:column;align-items:stretch;justify-content:center;gap:7px;padding:8px 14px}
+.header-row{width:100%;display:flex;align-items:center;justify-content:space-between;gap:12px;direction:ltr;min-width:0}
+.header-row-primary{min-height:30px}
+.header-market-primary{display:flex;align-items:center;justify-content:flex-start;gap:12px;min-width:0;direction:ltr}
+.header-market-primary .instrument{display:flex;align-items:baseline;gap:7px;direction:ltr;text-align:left;white-space:nowrap;font-size:13px}
+.header-market-primary .instrument span{margin:0;font-size:10px}
+.header-market-primary .price-line{display:flex;align-items:center;justify-content:flex-start;gap:6px;margin:0;white-space:nowrap;direction:ltr}
+.header-market-primary .price-line strong{font-size:14px}
+.header-market-primary .price-line span{font-size:11px}
+.header-status-group{display:flex;align-items:center;justify-content:flex-end;gap:9px;min-width:0;direction:rtl;margin-left:auto}
+.header-status-group .status{font-size:11px;white-space:nowrap}
+.header-row-secondary{min-height:20px}
+.header-row-secondary .chart-library-note{color:var(--muted);font-size:10px;white-space:nowrap}
+.header-row-secondary .chart-meta{display:flex;align-items:center;justify-content:flex-end;flex-direction:row;flex-wrap:nowrap;gap:12px;color:var(--muted);font-size:10px;white-space:nowrap}
+.header-row-secondary .chart-meta span{direction:rtl}
+.topbar .icon-button{flex:0 0 30px;width:30px;height:30px;font-size:19px}
+.workspace{min-height:calc(100dvh - 82px)}
+@media(max-width:600px){
+ .topbar{padding:7px 9px;gap:6px}
+ .header-row{gap:7px}
+ .header-market-primary{gap:8px}
+ .header-market-primary .instrument{font-size:11px}
+ .header-market-primary .instrument span{font-size:9px}
+ .header-market-primary .price-line{gap:4px}
+ .header-market-primary .price-line strong{font-size:12px}
+ .header-market-primary .price-line span{font-size:9px}
+ .header-status-group{gap:5px}
+ .header-status-group .status{font-size:9px;white-space:normal;text-align:right;max-width:145px}
+ .topbar .icon-button{width:27px;height:27px;flex-basis:27px}
+ .header-row-secondary .chart-library-note,.header-row-secondary .chart-meta{font-size:8px}
+ .header-row-secondary .chart-meta{gap:7px}
+}
+@media(max-width:380px){
+ .header-market-primary{gap:6px}
+ .header-market-primary .instrument span{display:none}
+ .header-row-secondary .chart-meta{gap:5px}
+}
