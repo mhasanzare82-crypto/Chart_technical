@@ -1,6 +1,5 @@
-name: Build Chart Technical APK
-
-on:
+name: Chart Technical Android APK
+'on':
   push:
     branches:
       - feature/android-webview-apk
@@ -10,33 +9,33 @@ permissions:
   contents: read
 
 jobs:
-  build:
-    name: Build Android WebView APK
+  android-apk:
+    name: Build WebView APK
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout Android wrapper source
+      - name: Checkout
         uses: actions/checkout@v4
         with:
           ref: feature/android-webview-apk
 
-      - name: Set up JDK 17
+      - name: Install Java
         uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: '17'
 
-      - name: Set up Android SDK
+      - name: Install Android SDK
         uses: android-actions/setup-android@v3
 
-      - name: Install Android SDK packages
-        run: sdkmanager "platforms;android-35" "build-tools;35.0.0" "platform-tools"
+      - name: Install SDK components
+        run: sdkmanager "platforms;android-35" "build-tools;35.0.0"
 
-      - name: Set up Gradle
+      - name: Install Gradle
         uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.9'
 
-      - name: Verify Android project files
+      - name: Check Android project
         run: |
           test -f settings.gradle
           test -f build.gradle
@@ -44,13 +43,13 @@ jobs:
           test -f app/src/main/AndroidManifest.xml
           test -f app/src/main/java/com/mhasanzare82/charttechnical/MainActivity.java
 
-      - name: Build debug APK
-        run: gradle --no-daemon --stacktrace assembleDebug
+      - name: Assemble debug APK
+        run: gradle --no-daemon assembleDebug
 
-      - name: Verify APK output
+      - name: Check APK
         run: test -s app/build/outputs/apk/debug/app-debug.apk
 
-      - name: Upload APK artifact
+      - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
           name: chart-technical-main-apk
