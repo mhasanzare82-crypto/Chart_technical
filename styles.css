@@ -270,3 +270,19 @@
   .chart-meta{font-size:8px;gap:6px}
   .chart-meta .status{font-size:9px}
 }
+
+
+/* Stable full-viewport chart sizing: keep the chart canvas measurable on mobile. */
+html,body{width:100%;height:100%;min-height:100%;margin:0}
+body{height:100dvh;min-height:100dvh;display:flex;flex-direction:column;overflow:hidden}
+.topbar{flex:0 0 auto}
+.workspace{display:flex;flex:1 1 auto;min-height:0;height:auto;padding:8px;overflow:hidden}
+.chart-panel{display:flex;flex:1 1 auto;flex-direction:column;min-width:0;min-height:0;height:100%;overflow:visible}
+.timebar{flex:0 0 auto}
+.chart-area{display:flex;flex:1 1 0;flex-direction:row;width:100%;height:auto;min-width:0;min-height:0;overflow:hidden}
+#chart{display:block;position:relative;flex:1 1 auto;width:100%;height:100%;min-width:0;min-height:0}
+@media(max-width:760px){
+  .workspace{padding:6px}
+  .chart-panel{min-height:0}
+  .chart-area{min-height:0}
+}
