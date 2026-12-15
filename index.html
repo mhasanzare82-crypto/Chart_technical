@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#10151d">
   <title>Chart Technical | نمودار بازار</title>
-  <link rel="stylesheet" href="./styles.css?v=20261215-10">
+  <link rel="stylesheet" href="./styles.css?v=20261215-11">
   <script src="https://unpkg.com/lightweight-charts@4.2.3/dist/lightweight-charts.standalone.production.js"></script>
 </head>
 <body>
@@ -26,7 +26,7 @@
     </div>
   </header>  <main class="workspace">
     <section class="chart-panel">
-<nav class="timebar" aria-label="تایم‌فریم و ابزارهای نمودار">
+<nav class="timebar" aria-label="تایم‌فریم نمودار">
         <div id="timeframe-menu" class="timeframe-menu">
           <button id="timeframe-menu-trigger" class="timeframe-menu-trigger" type="button" aria-expanded="false" aria-controls="timeframe-menu-panel" title="انتخاب تایم‌فریم"><span>15m</span><span class="menu-caret">⌄</span></button>
           <div id="timeframe-menu-panel" class="timeframe-menu-panel" hidden aria-label="انتخاب تایم‌فریم">
@@ -81,12 +81,11 @@
         </div>
 
                 <button id="fit" title="نمایش همه کندل‌ها">Fit</button>
-        <div class="freehand-controls" role="group" aria-label="ابزار نقاشی نمودار"><button id="draw-toggle" class="draw-toggle" type="button" aria-pressed="false" title="فعال‌سازی نقاشی آزاد" aria-label="فعال‌سازی نقاشی آزاد">✎</button><button id="draw-clear" class="draw-clear" type="button" title="پاک‌کردن خطوط رسم‌شده" aria-label="پاک‌کردن خطوط رسم‌شده">⌫</button></div>
       </nav>
       <div class="chart-area"><div id="chart" role="img" aria-label="نمودار کندل استیک بازار"></div></div>
     </section>
   </main>
   <div id="toast" role="status" aria-live="polite"></div>
-  <script type="module" src="./app.js?v=20261215-10"></script>
+  <script type="module" src="./app.js?v=20261215-11"></script>
 </body>
 </html>
