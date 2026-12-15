@@ -372,3 +372,65 @@
   .header-market-primary .price-line strong{font-size:13px}
   .chart-library-note{font-size:8px}
 }
+
+
+/* Final header correction: remove duplicate title branding and keep the requested hierarchy. */
+.topbar{
+  direction:rtl;
+  justify-content:flex-start;
+  align-items:center;
+}
+.header-market-summary{
+  flex:1 1 auto;
+  min-width:0;
+  justify-content:flex-start;
+}
+.chart-heading{
+  display:flex;
+  flex-direction:row;
+  align-items:center;
+  justify-content:flex-start;
+  gap:22px;
+  width:100%;
+}
+.chart-meta{
+  order:0;
+  display:flex;
+  flex-direction:column;
+  align-items:flex-start;
+  justify-content:center;
+  gap:4px;
+  white-space:nowrap;
+  text-align:right;
+}
+.header-market-primary{order:1;align-items:flex-start}
+.header-instrument-group{
+  display:flex;
+  flex-direction:column;
+  align-items:flex-start;
+  gap:3px;
+}
+.header-market-primary .instrument{text-align:right}
+.header-market-primary .price-line{
+  display:flex;
+  justify-content:flex-start;
+  direction:ltr;
+  margin:0;
+}
+.chart-library-note{display:block;font-size:9px;line-height:1.2}
+.chart-toolbar-controls{
+  display:flex;
+  flex:0 0 auto;
+  align-items:center;
+  gap:7px;
+  direction:ltr;
+}
+.chart-toolbar-controls .timeframe-menu{order:0}
+.chart-toolbar-controls #refresh{order:1}
+@media(max-width:760px){
+  .topbar{align-items:center;flex-wrap:wrap}
+  .header-market-summary{order:0;flex:1 0 100%}
+  .chart-heading{justify-content:space-between;align-items:flex-start;gap:12px}
+  .chart-meta{align-items:flex-start;white-space:normal}
+  .chart-toolbar-controls{margin-inline-start:auto}
+}
