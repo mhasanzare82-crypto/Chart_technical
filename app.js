@@ -3,7 +3,7 @@ import {mountDrawingTools} from "./drawing-tools.js";
 import {mountHomePanels} from "./home-panels.js";
 const $=id=>document.getElementById(id);
 const chartEl=$("chart");
-const chart=LightweightCharts.createChart(chartEl,{layout:{background:{type:"solid",color:"#171f2b"},textColor:"#c7d2df"},grid:{vertLines:{color:"#253141"},horzLines:{color:"#253141"}},rightPriceScale:{borderColor:"#344154"},timeScale:{borderColor:"#344154",timeVisible:true,secondsVisible:false},crosshair:{mode:LightweightCharts.CrosshairMode.Normal},localization:{locale:"en-US"}});
+const chart=LightweightCharts.createChart(chartEl,{handleScroll:{mouseWheel:true,pressedMouseMove:true,horzTouchDrag:true,vertTouchDrag:true},handleScale:{axisPressedMouseMove:true,mouseWheel:true,pinch:true,axisDoubleClickReset:true},layout:{background:{type:"solid",color:"#171f2b"},textColor:"#c7d2df"},grid:{vertLines:{color:"#253141"},horzLines:{color:"#253141"}},rightPriceScale:{borderColor:"#344154"},timeScale:{borderColor:"#344154",timeVisible:true,secondsVisible:false},crosshair:{mode:LightweightCharts.CrosshairMode.Normal},localization:{locale:"en-US"}});
 const candles=chart.addCandlestickSeries({upColor:"#23b995",downColor:"#e15b68",borderUpColor:"#23b995",borderDownColor:"#e15b68",wickUpColor:"#23b995",wickDownColor:"#e15b68"});
 const volume=chart.addHistogramSeries({priceFormat:{type:"volume"},priceScaleId:"volume",lastValueVisible:false,priceLineVisible:false});chart.priceScale("volume").applyOptions({scaleMargins:{top:.82,bottom:0}});
 let timer=null,loading=false,brokerFrame=null;
