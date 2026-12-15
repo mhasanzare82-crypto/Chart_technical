@@ -286,3 +286,24 @@ body{height:100dvh;min-height:100dvh;display:flex;flex-direction:column;overflow
   .chart-panel{min-height:0}
   .chart-area{min-height:0}
 }
+
+/* Final drawing palette: one flat four-column grid without category headers. */
+.drawing-menu-panel{
+  display:grid;
+  grid-template-columns:repeat(4,minmax(0,1fr));
+  align-content:start;
+  gap:6px;
+  width:min(248px,calc(100vw - 24px));
+  max-height:min(72vh,600px);
+  overflow-y:auto;
+  overflow-x:hidden;
+}
+.draw-menu-group{display:contents}
+.draw-menu-heading{display:none!important}
+.draw-menu-item{min-width:0;min-height:48px;aspect-ratio:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;text-align:center;padding:5px}
+.draw-menu-icon{display:block;width:auto;font-size:21px}
+.draw-menu-item>span:not(.draw-menu-icon){display:block;font-size:9px;line-height:1.25;white-space:normal}
+.home-panels-menu{z-index:500}
+.home-panels-popover{z-index:1200;max-height:min(75vh,620px);overflow-y:auto;overscroll-behavior:contain}
+.home-panel-icon{touch-action:manipulation;position:relative;z-index:1}
+.home-panel-content{position:relative;z-index:1}
