@@ -86,6 +86,15 @@ export function mountFreehand({surface,toggle,clearButton,onToast=()=>{},context
     current=null;pointerId=null;
     if(save){persist();render();}
   }
+  const blockTouchRefresh=event=>{
+    if(!active||!event.cancelable)return;
+    event.preventDefault();
+    event.stopPropagation();
+  };
+  canvas.addEventListener("touchstart",blockTouchRefresh,{passive:false});
+  canvas.addEventListener("touchmove",blockTouchRefresh,{passive:false});
+  canvas.addEventListener("touchend",blockTouchRefresh,{passive:false});
+  canvas.addEventListener("touchcancel",blockTouchRefresh,{passive:false});
   canvas.addEventListener("pointerdown",event=>{
     if(!active||pointerId!==null)return;
     event.preventDefault();event.stopPropagation();
