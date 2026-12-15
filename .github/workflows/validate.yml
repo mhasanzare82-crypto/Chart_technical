@@ -1,7 +1,7 @@
 name: Validate Chart Technical
 on:
   push:
-    branches: [feature/chart-tools-measurements]
+    branches: [feature/chart-tools-measurements, cleanup/remove-drawing-features]
   pull_request:
     branches: [main]
   workflow_dispatch:
@@ -18,6 +18,5 @@ jobs:
       - name: Check JavaScript module syntax
         run: |
           node --check --input-type=module < app.js
-          node --check --input-type=module < drawing-tools.js
           node --check --input-type=module < adapters.js
           node --check --input-type=module < home-panels.js
