@@ -328,3 +328,20 @@
 .freehand-overlay{position:absolute;inset:0;width:100%;height:100%;z-index:12;display:block;pointer-events:none;touch-action:auto;cursor:default}
 .freehand-overlay.is-active{pointer-events:auto;touch-action:none;cursor:crosshair}
 @media(max-width:520px){.freehand-controls{gap:3px}.draw-toggle,.draw-clear{width:32px;height:32px}}
+
+
+/* Suppress browser pull-to-refresh while chart gestures are in progress. */
+html,body{overscroll-behavior-y:none;overscroll-behavior:none}
+.chart-area,.freehand-overlay{overscroll-behavior:contain;-webkit-touch-callout:none}
+.freehand-overlay.is-active{touch-action:none;overscroll-behavior:none}
+.fullscreen-toggle{width:32px;height:32px;flex:0 0 32px;display:grid;place-items:center;padding:0;border:1px solid #3a4a5e;border-radius:7px;background:#202d3c;color:#dce8f5;font-size:21px;line-height:1;cursor:pointer;touch-action:manipulation}
+.fullscreen-toggle[aria-pressed="true"]{background:#245b51;border-color:#49c6a5;color:#fff}
+body.chart-fullscreen{overflow:hidden!important;height:100dvh;width:100vw}
+body.chart-fullscreen .topbar{display:none!important}
+body.chart-fullscreen .workspace{position:fixed!important;inset:0!important;z-index:9990!important;width:100vw;height:100dvh;min-height:0!important;padding:0!important;margin:0!important;display:block!important;overflow:hidden!important;background:var(--bg)}
+body.chart-fullscreen .chart-panel{position:absolute!important;inset:0!important;width:100%;height:100%;min-height:0!important;margin:0!important;border:0!important;border-radius:0!important;display:flex!important;flex-direction:column!important;overflow:visible!important}
+body.chart-fullscreen .timebar{flex:0 0 44px;height:44px;min-height:44px;padding-left:8px;padding-right:8px;z-index:10000}
+body.chart-fullscreen .chart-area{flex:1 1 auto!important;width:100%;height:auto!important;min-height:0!important;max-height:none!important;overflow:hidden!important}
+body.chart-fullscreen #chart,body.chart-fullscreen .broker-chart-frame{width:100%!important;height:100%!important;min-height:0!important}
+body.chart-fullscreen .fullscreen-toggle{background:#245b51;border-color:#49c6a5;color:#fff}
+@media(max-width:520px){.fullscreen-toggle{width:32px;height:32px;flex-basis:32px}body.chart-fullscreen .timebar{padding-left:5px;padding-right:5px;gap:3px}}
