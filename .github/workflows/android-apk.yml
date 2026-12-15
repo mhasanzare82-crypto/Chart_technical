@@ -3,6 +3,7 @@ name: Chart Technical Android APK (post web build)
   push:
     branches:
       - feature/android-webview-apk
+      - fix/chart-runtime-stability
   workflow_dispatch:
 
 permissions:
@@ -16,7 +17,7 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
         with:
-          ref: feature/android-webview-apk
+          ref: ${{ github.ref }}
 
       - name: Install Java
         uses: actions/setup-java@v4
