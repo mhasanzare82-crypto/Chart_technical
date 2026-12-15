@@ -1,7 +1,7 @@
 name: Deploy Chart Technical
 on:
   push:
-    branches: [main, feature/web-market-charts, feature/chart-tools-measurements, feature/edit1, fix/chart-runtime-stability, cleanup/remove-drawing-features]
+    branches: [main, feature/web-market-charts, feature/chart-tools-measurements, feature/edit1, fix/chart-runtime-stability, cleanup/remove-drawing-features, feature/rewrite-touch-input-engine]
   workflow_dispatch:
 permissions:
   contents: read
