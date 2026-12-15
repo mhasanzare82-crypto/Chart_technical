@@ -297,8 +297,6 @@
 }
 
 
-/* Independent freehand canvas: inactive mode passes all gestures through to the chart/iframe. */
-.chart-area{position:relative;isolation:isolate}
 
 
 /* Pass continuous touch gestures directly to the chart surface and embedded broker chart. */
