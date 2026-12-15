@@ -318,3 +318,13 @@
 
 /* Pass continuous touch gestures directly to the chart surface and embedded broker chart. */
 .chart-area,#chart,.broker-chart-frame{touch-action:none;overscroll-behavior:contain;-webkit-user-select:none;user-select:none}
+
+
+/* Freehand drawing layer: receives touch only while drawing mode is enabled. */
+.freehand-controls{display:flex;align-items:center;gap:5px;flex:0 0 auto;direction:rtl}
+.draw-toggle,.draw-clear{width:34px;height:32px;display:grid;place-items:center;padding:0;border:1px solid #3a4a5e;border-radius:7px;background:#202d3c;color:#dce8f5;font-size:19px;cursor:pointer;touch-action:manipulation}
+.draw-toggle[aria-pressed="true"]{background:#245b51;border-color:#49c6a5;color:#fff;box-shadow:0 0 0 2px #49c6a533}
+.draw-clear{color:#f0a2a8;font-size:18px}
+.freehand-overlay{position:absolute;inset:0;width:100%;height:100%;z-index:12;display:block;pointer-events:none;touch-action:auto;cursor:default}
+.freehand-overlay.is-active{pointer-events:auto;touch-action:none;cursor:crosshair}
+@media(max-width:520px){.freehand-controls{gap:3px}.draw-toggle,.draw-clear{width:32px;height:32px}}
