@@ -1,4 +1,4 @@
-name: Chart Technical Android APK
+name: Chart Technical Android APK (post web build)
 'on':
   push:
     branches:
