@@ -1,0 +1,1 @@
+The Android app is a thin WebView host for the existing Chart Technical website. It does not duplicate or modify chart logic. Market data and the chart page are loaded from the deployed main-branch website, so an active internet connection is required.
