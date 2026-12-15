@@ -299,9 +299,8 @@
 
 
 
-/* Pass continuous touch gestures directly to the chart surface and embedded broker chart. */
-.chart-area,#chart,.broker-chart-frame{touch-action:none;overscroll-behavior:contain;-webkit-user-select:none;user-select:none}
-@media(max-width:520px){}
+/* Chart touch input is configured by touch-input.js on the native chart canvas. */
+.chart-area,#chart,.broker-chart-frame{overscroll-behavior:contain;-webkit-user-select:none;user-select:none}
 
 
 /* Suppress browser pull-to-refresh while chart gestures are in progress. */
