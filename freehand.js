@@ -69,11 +69,12 @@ export function mountFreehand({surface,toggle,clearButton,onToast=()=>{},context
     toggle.title=active?"پایان نقاشی آزاد":"فعال‌سازی نقاشی آزاد";
     toggle.setAttribute("aria-label",toggle.title);
     toggle.textContent=active?"✓":"✎";
-    if(!active){finish(false);}
+    if(!active){finish(true);}
     onToast(active?"حالت نقاشی فعال شد؛ انگشت را روی نمودار بکش":"حالت نقاشی غیرفعال شد؛ لمس به نمودار منتقل می‌شود");
   }
   function appendEvent(event){
-    const events=typeof event.getCoalescedEvents==="function"?event.getCoalescedEvents():[event];
+    const coalesced=typeof event.getCoalescedEvents==="function"?event.getCoalescedEvents():null;
+    const events=coalesced&&coalesced.length?coalesced:[event];
     for(const item of events){
       const p=point(item),last=current.points[current.points.length-1];
       if(!last||Math.hypot((p.x-last.x)*canvas.clientWidth,(p.y-last.y)*canvas.clientHeight)>.35)current.points.push(p);
