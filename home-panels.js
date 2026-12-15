@@ -15,29 +15,36 @@ export function mountHomePanels({chartEl}) {
   };
 
   trigger.addEventListener("click",event=>{
+    event.preventDefault();
     event.stopPropagation();
-    if(popover.hidden)open();else close();
+    popover.hidden?open():close();
   });
 
-  menu.querySelectorAll("[data-panel-target]").forEach(button=>{
-    button.addEventListener("click",event=>{
-      event.stopPropagation();
-      const target=button.dataset.panelTarget;
-      const selected=content.querySelector('[data-panel="'+target+'"]');
-      content.querySelectorAll("[data-panel]").forEach(panel=>{panel.hidden=panel!==selected;});
-      menu.querySelectorAll("[data-panel-target]").forEach(item=>{
-        item.classList.toggle("active",item===button);
-        item.setAttribute("aria-pressed",String(item===button));
-      });
-      content.querySelector(".home-panel-hint")?.remove();
+  // Delegate selection so every panel icon remains functional after UI changes.
+  menu.addEventListener("click",event=>{
+    const button=event.target.closest("[data-panel-target]");
+    if(!button||!menu.contains(button))return;
+    event.preventDefault();
+    event.stopPropagation();
+    const target=button.dataset.panelTarget;
+    const selected=[...content.querySelectorAll(".home-panel-card[data-panel]")]
+      .find(panel=>panel.dataset.panel===target);
+    if(!selected)return;
+    content.querySelectorAll(".home-panel-card[data-panel]").forEach(panel=>{
+      panel.hidden=panel!==selected;
     });
+    menu.querySelectorAll("[data-panel-target]").forEach(item=>{
+      const active=item===button;
+      item.classList.toggle("active",active);
+      item.setAttribute("aria-pressed",String(active));
+    });
+    content.querySelector(".home-panel-hint")?.remove();
   });
 
   document.addEventListener("pointerdown",event=>{
     if(!menu.contains(event.target))close();
   },true);
-  chartEl.addEventListener("pointerdown",close,{capture:true,passive:true});
-  chartEl.addEventListener("touchstart",close,{capture:true,passive:true});
+  chartEl?.addEventListener("pointerdown",close,{capture:true,passive:true});
   document.addEventListener("keydown",event=>{if(event.key==="Escape")close();});
   return {close,open};
 }
