@@ -35,7 +35,7 @@ export function mountDrawingTools({chart,candles,chartEl,onToast=()=>{},context=
   const validPoint=p=>p&&p.time!==undefined&&p.price!==null&&Number.isFinite(Number(p.price));
   function persist(){try{localStorage.setItem(storageKey(),JSON.stringify({version:3,hidden,locked,objects:objects.map(o=>({id:o.id,type:o.type,points:o.points,text:o.text||"",meta:o.meta||{},visible:o.visible!==false,locked:!!o.locked}))}));}catch(e){notify("ذخیره ترسیم‌ها در مرورگر ممکن نشد");}}
   function closeMenu(){const panel=document.getElementById("drawing-menu-panel"),trigger=document.getElementById("drawing-menu-trigger");if(panel)panel.hidden=true;if(trigger)trigger.setAttribute("aria-expanded","false");}
-  function add(type,points,text="",meta={}){const item={id:(crypto.randomUUID?.()||String(Date.now())+String(Math.random()).slice(2)),type,points:points.map(p=>({time:p.time,price:Number(p.price)})),text,meta,visible:true,locked:false};objects.push(item);selectedId=item.id;render();persist();closeMenu();return item;}
+  function add(type,points,text="",meta={}){const item={id:(globalThis.crypto?.randomUUID?.()||String(Date.now())+String(Math.random()).slice(2)),type,points:points.map(p=>({time:p.time,price:Number(p.price)})),text,meta,visible:true,locked:false};objects.push(item);selectedId=item.id;render();persist();closeMenu();return item;}
   function loadSaved(){try{const raw=JSON.parse(localStorage.getItem(storageKey())||localStorage.getItem(KEY)||"null");if(!raw||![2,3].includes(raw.version)||!Array.isArray(raw.objects))return;hidden=!!raw.hidden;locked=!!raw.locked;objects=raw.objects.filter(o=>Array.isArray(o.points)&&o.points.length&&o.points.every(validPoint)).map((o,i)=>({id:String(o.id||("legacy-"+i)),type:String(o.type),points:o.points.map(p=>({time:p.time,price:Number(p.price)})),text:String(o.text||""),meta:o.meta&&typeof o.meta==="object"?o.meta:{},visible:o.visible!==false,locked:!!o.locked}));}catch{objects=[];}}
   function clear(){objects=[];pending=[];render();persist();}
   function xy(points){return points.map(coord);}
@@ -44,6 +44,7 @@ export function mountDrawingTools({chart,candles,chartEl,onToast=()=>{},context=
   function horizontal(p,label,color="#e5b454",x1=0,x2=chartEl.clientWidth){const q=coord(p);if(q.y==null)return;el("line",{x1,y1:q.y,x2,y2:q.y,stroke:color,"stroke-width":1.4,"stroke-dasharray":"5 4"});nodeText(x2-8,q.y-5,label||fmt(p.price),color);}
   function polygon(points,fill="rgba(103,183,255,.10)",stroke="#67b7ff"){const c=xy(points);if(c.some(p=>p.x==null||p.y==null))return;el("polygon",{points:c.map(p=>p.x+","+p.y).join(" "),fill,stroke,"stroke-width":1.8,"vector-effect":"non-scaling-stroke"});}
   function render(){
+    if(!svg.isConnected)return;
     svg.replaceChildren();
     const w=chartEl.clientWidth,h=chartEl.clientHeight;svg.setAttribute("viewBox","0 0 "+w+" "+h);
     if(hidden)return;
@@ -129,7 +130,7 @@ export function mountDrawingTools({chart,candles,chartEl,onToast=()=>{},context=
   svg.addEventListener("pointerup",()=>{if(dragging){dragging=null;persist();}});
   svg.addEventListener("pointercancel",()=>{if(dragging){dragging=null;persist();}});
   function syncInteraction(){
-    const enabled=active==="trend";
+    const enabled=active==="trend"&&chartEl.clientWidth>0&&chartEl.clientHeight>0;
     interaction.style.pointerEvents=enabled?"auto":"none";
     interaction.style.cursor=enabled?"crosshair":"default";
     interaction.style.display=enabled?"block":"none";
@@ -307,7 +308,7 @@ export function mountDrawingTools({chart,candles,chartEl,onToast=()=>{},context=
   function setContext(next={}) {
     scope={...next};pending=[];selectedId=null;hidden=false;locked=false;objects=[];loadSaved();render();
   }
-  function restore(){loadSaved();render();}
+  function restore(){loadSaved();render();syncInteraction();}
   restore();
   return {clear,activate,refresh:render,setContext,getObjects:()=>objects.map(o=>({...o})),finishPolyline};
 }

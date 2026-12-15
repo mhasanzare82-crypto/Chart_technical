@@ -3,7 +3,9 @@ import {mountDrawingTools} from "./drawing-tools.js";
 import {mountHomePanels} from "./home-panels.js";
 const $=id=>document.getElementById(id);
 const chartEl=$("chart");
-const chart=LightweightCharts.createChart(chartEl,{layout:{background:{type:"solid",color:"#171f2b"},textColor:"#c7d2df"},grid:{vertLines:{color:"#253141"},horzLines:{color:"#253141"}},rightPriceScale:{borderColor:"#344154"},timeScale:{borderColor:"#344154",timeVisible:true,secondsVisible:false},crosshair:{mode:LightweightCharts.CrosshairMode.Normal},localization:{locale:"en-US"}});
+if(!chartEl) throw new Error("عنصر نمودار در صفحه پیدا نشد");
+if(!window.LightweightCharts?.createChart){const status=$("data-status");if(status)status.textContent="وضعیت اتصال: کتابخانه نمودار بارگذاری نشد؛ اتصال اینترنت را بررسی کن";throw new Error("Lightweight Charts library failed to load");}
+const chart=LightweightCharts.createChart(chartEl,{autoSize:true,layout:{background:{type:"solid",color:"#171f2b"},textColor:"#c7d2df"},grid:{vertLines:{color:"#253141"},horzLines:{color:"#253141"}},rightPriceScale:{borderColor:"#344154"},timeScale:{borderColor:"#344154",timeVisible:true,secondsVisible:false},crosshair:{mode:LightweightCharts.CrosshairMode.Normal},localization:{locale:"en-US"}});
 const candles=chart.addCandlestickSeries({upColor:"#23b995",downColor:"#e15b68",borderUpColor:"#23b995",borderDownColor:"#e15b68",wickUpColor:"#23b995",wickDownColor:"#e15b68"});
 const volume=chart.addHistogramSeries({priceFormat:{type:"volume"},priceScaleId:"volume",lastValueVisible:false,priceLineVisible:false});chart.priceScale("volume").applyOptions({scaleMargins:{top:.82,bottom:0}});
 let timer=null,loading=false,brokerFrame=null;
@@ -48,8 +50,15 @@ function restoreNativeChart(){
   $("fit").style.display="";
 }
 function toast(message){const el=$("toast");el.textContent=message;el.classList.add("show");clearTimeout(timer);timer=setTimeout(()=>el.classList.remove("show"),4200)}
-const drawingTools=mountDrawingTools({chart,candles,chartEl,onToast:toast,context:{exchange:$("exchange").value,symbol:$("symbol").value,market:$("market").value,interval:$("interval").value}});
-mountHomePanels({chartEl});
+let drawingTools={setContext(){},refresh(){},clear(){},activate(){},getObjects(){return [];}};
+try {
+  drawingTools=mountDrawingTools({chart,candles,chartEl,onToast:toast,context:{exchange:$("exchange").value,symbol:$("symbol").value,market:$("market").value,interval:$("interval").value}});
+} catch(error) {
+  console.error("Drawing tools initialization failed",error);
+  toast("راه‌اندازی ابزارهای ترسیم ناموفق بود؛ نمودار همچنان فعال است");
+}
+try { mountHomePanels({chartEl}); }
+catch(error) { console.error("Home panels initialization failed",error); }
 function setStatus(message,error=false){$("data-status").textContent="وضعیت اتصال: "+message;$("data-status").classList.toggle("error",error);$("connection-message").textContent=message}
 function marketLabel(){return $("market").value==="futures"?"فیوچرز":"اسپات"}
 function updateMeta(data){const last=data.at(-1),prev=data.at(-2);$("last-price").textContent=last.close.toLocaleString("en-US",{maximumFractionDigits:8});if(prev){const pct=(last.close-prev.close)/prev.close*100;$("last-change").textContent=(pct>=0?"+":"")+pct.toFixed(2)+"%";$("last-change").style.color=pct>=0?"#23b995":"#e15b68"}$("instrument").innerHTML=$("symbol").value.toUpperCase()+" <span>"+$("exchange").value+" · "+marketLabel()+"</span>";$("updated-at").textContent="ساعت به‌روزرسانی: "+new Date().toLocaleTimeString("fa-IR");$("candle-count").textContent=data.length.toLocaleString("fa-IR")+" کندل";$("stat-exchange").textContent=$("exchange").value;$("stat-market").textContent=marketLabel();$("stat-symbol").textContent=$("symbol").value.toUpperCase();$("stat-candles").textContent=data.length}
@@ -57,5 +66,22 @@ async function load(){if(loading)return;if(isBroker()){restoreNativeChart();laun
 $("load").addEventListener("click",load);$("refresh").addEventListener("click",load);$("retry").addEventListener("click",load);$("symbol").addEventListener("keydown",e=>{if(e.key==="Enter")load()});$("exchange").addEventListener("change",()=>{if(["KuCoin","Kraken","Coinbase"].includes($("exchange").value))$("market").value="spot";$("stat-exchange").textContent=$("exchange").value;if(isBroker())load()});$("market").addEventListener("change",load);$("interval").addEventListener("change",()=>{document.querySelectorAll("[data-interval]").forEach(b=>b.classList.toggle("selected",b.dataset.interval===$("interval").value));const label=$("timeframe-menu-trigger")?.querySelector("span");if(label)label.textContent=$("interval").value;load()});
 const timeframeMenu=$("timeframe-menu"),timeframeTrigger=$("timeframe-menu-trigger"),timeframePanel=$("timeframe-menu-panel");timeframeTrigger.addEventListener("click",event=>{event.stopPropagation();timeframePanel.hidden=!timeframePanel.hidden;timeframeTrigger.setAttribute("aria-expanded",String(!timeframePanel.hidden))});timeframePanel.addEventListener("click",event=>{if(event.target.closest("[data-interval]")){timeframePanel.hidden=true;timeframeTrigger.setAttribute("aria-expanded","false")}});document.addEventListener("click",event=>{if(!timeframeMenu.contains(event.target)){timeframePanel.hidden=true;timeframeTrigger.setAttribute("aria-expanded","false")}});document.querySelectorAll("[data-interval]").forEach(b=>b.addEventListener("click",()=>{$("interval").value=b.dataset.interval;$("interval").dispatchEvent(new Event("change"))}));
 
-$("fit").addEventListener("click",()=>chart.timeScale().fitContent());window.addEventListener("resize",()=>{chart.applyOptions({width:chartEl.clientWidth,height:chartEl.clientHeight});drawingTools.refresh()});
-$("stat-exchange").textContent=$("exchange").value;$("stat-symbol").textContent=$("symbol").value;load();
+$("fit").addEventListener("click",()=>chart.timeScale().fitContent());
+const resizeChart=()=>{
+  const width=Math.floor(chartEl.clientWidth),height=Math.floor(chartEl.clientHeight);
+  if(width>0&&height>0) {
+    chart.applyOptions({width,height});
+    drawingTools.refresh();
+  }
+};
+if(typeof ResizeObserver!=="undefined") {
+  const chartResizeObserver=new ResizeObserver(resizeChart);
+  chartResizeObserver.observe(chartEl);
+}
+window.addEventListener("resize",resizeChart,{passive:true});
+if(window.visualViewport)window.visualViewport.addEventListener("resize",resizeChart,{passive:true});
+document.addEventListener("visibilitychange",()=>{if(!document.hidden)requestAnimationFrame(resizeChart);});
+window.addEventListener("error",event=>{console.error("Chart runtime error",event.error||event.message);});
+window.addEventListener("unhandledrejection",event=>{console.error("Chart async error",event.reason);});
+$("stat-exchange").textContent=$("exchange").value;$("stat-symbol").textContent=$("symbol").value;
+requestAnimationFrame(()=>requestAnimationFrame(()=>{resizeChart();load();}));
